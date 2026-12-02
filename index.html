@@ -1,0 +1,2987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>iOS 7 Simulator — iPhone 5C</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for crisp vector icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter & Helvetica Neue fallback for ultra-thin iOS 7 typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Custom iOS 7 Full-Screen & Adaptive iPad / iPhone 5C Styling */
+        :root {
+            --bezel-color: #4cd964; /* Default iPhone 5C Green */
+            --bezel-border: #38b84e;
+            --bezel-highlight: rgba(255, 255, 255, 0.45);
+            --ios-spring: cubic-bezier(0.22, 1, 0.36, 1);
+            --ios-zoom: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Inter", sans-serif;
+        }
+
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #000;
+        }
+
+        /* Full-Screen Retina Display (Adapts seamlessly between iPhone & iPad) */
+        .retina-screen {
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Authentic iPhone 5C / iPad Concave Physical Home Button at Bottom Center */
+        .hardware-home-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 68px;
+            background: linear-gradient(to top, rgba(10, 10, 12, 0.96) 65%, rgba(10, 10, 12, 0));
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .hardware-home-btn {
+            pointer-events: auto;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #262629 0%, #0d0d0f 75%, #000 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.16);
+            box-shadow:
+                inset 0 2px 5px rgba(0, 0, 0, 0.85),
+                inset 0 -1px 2px rgba(255, 255, 255, 0.12),
+                0 4px 14px rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.15s ease;
+        }
+
+        .hardware-home-btn:active {
+            transform: scale(0.92);
+            box-shadow:
+                inset 0 3px 8px rgba(0, 0, 0, 0.95),
+                0 1px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .hardware-home-square {
+            width: 15px;
+            height: 15px;
+            border: 1.5px solid rgba(255, 255, 255, 0.45);
+            border-radius: 3.5px;
+            transition: border-color 0.15s ease;
+        }
+
+        .hardware-home-btn:hover .hardware-home-square {
+            border-color: rgba(255, 255, 255, 0.72);
+        }
+
+        /* iOS 7 Dynamic Bokeh Wallpaper */
+        .ios-wallpaper {
+            position: absolute;
+            inset: -20px;
+            background: linear-gradient(145deg, #007aff 0%, #34aadc 35%, #5ac8fa 70%, #4cd964 100%);
+            z-index: 1;
+            transition: transform 0.55s var(--ios-spring), filter 0.55s var(--ios-spring);
+        }
+
+        .bokeh-circle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0) 70%);
+            animation: floatBokeh 14s infinite alternate ease-in-out;
+            pointer-events: none;
+        }
+
+        @keyframes floatBokeh {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(24px, -28px) scale(1.18); }
+        }
+
+        /* Screen Off Overlay */
+        .screen-off-overlay {
+            position: absolute;
+            inset: 0;
+            background: #000;
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        .screen-off-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* iOS 7 Status Bar */
+        .status-bar {
+            display: none !important;
+        }
+        .status-bar.dark-text {
+            color: #000;
+        }
+
+        .signal-dots {
+            display: flex;
+            gap: 2.5px;
+            align-items: center;
+        }
+        .signal-dot {
+            width: 5.5px;
+            height: 5.5px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+        .signal-dot.empty {
+            background: transparent;
+            border: 1px solid currentColor;
+        }
+
+        /* Lock Screen */
+        .lock-screen {
+            position: absolute;
+            inset: 0;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 54px 24px 82px 24px;
+            color: #fff;
+            transition: transform 0.55s var(--ios-spring), opacity 0.45s ease;
+        }
+
+        .lock-screen.unlocked {
+            transform: translateY(-100%) scale(1.08);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .lock-time {
+            font-size: clamp(72px, 11vw, 108px);
+            font-weight: 100;
+            line-height: 1;
+            letter-spacing: -2px;
+            text-shadow: 0 1px 12px rgba(0,0,0,0.12);
+        }
+
+        .lock-date {
+            font-size: clamp(15px, 2vw, 20px);
+            font-weight: 400;
+            margin-top: 6px;
+            letter-spacing: 0.2px;
+        }
+
+        /* iOS 7 Shimmer Slide to Unlock */
+        .slide-to-unlock {
+            font-size: clamp(20px, 2.5vw, 26px);
+            font-weight: 300;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            padding: 14px 28px;
+            background: linear-gradient(
+                90deg,
+                rgba(255, 255, 255, 0.45) 0%,
+                rgba(255, 255, 255, 0.45) 40%,
+                rgba(255, 255, 255, 1) 50%,
+                rgba(255, 255, 255, 0.45) 60%,
+                rgba(255, 255, 255, 0.45) 100%
+            );
+            background-size: 200% auto;
+            color: transparent;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: shimmerText 2.8s linear infinite;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        @keyframes shimmerText {
+            0% { background-position: 150% center; }
+            100% { background-position: -50% center; }
+        }
+
+        /* Home Screen Grid & Icons (Responsive: iPhone 4-col vs iPad 5-col) */
+        .home-screen {
+            position: absolute;
+            inset: 0;
+            z-index: 20;
+            padding: 20px 20px 0 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.55s var(--ios-spring), opacity 0.45s ease;
+            transform-origin: center center;
+        }
+
+        /* Zoomed out state when locked */
+        .home-screen.locked-state {
+            transform: scale(1.25);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Zoomed in & faded state when an app is open */
+        .home-screen.app-open-state {
+            transform: scale(1.32);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px 14px;
+            margin: 6px auto 0 auto;
+            width: 100%;
+            max-width: 440px;
+        }
+
+        /* iPad iOS 7 Layout on Larger Screens (>= 768px) */
+        @media (min-width: 768px) {
+            .home-screen {
+                padding: 32px 48px 0 48px;
+            }
+            .app-grid {
+                grid-template-columns: repeat(5, 1fr);
+                gap: 34px 28px;
+                max-width: 820px;
+                margin-top: 16px;
+            }
+        }
+
+        .app-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: transform 0.12s ease;
+        }
+
+        .app-item:active .app-icon {
+            filter: brightness(0.78);
+            transform: scale(0.94);
+        }
+
+        /* Iconic iOS 7 Squircle App Icon (Scales up on iPad) */
+        .app-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: #fff;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+
+        @media (min-width: 768px) {
+            .app-icon {
+                width: 76px;
+                height: 76px;
+                border-radius: 17.5px;
+                font-size: 36px;
+            }
+        }
+
+        .app-label {
+            font-size: 11.5px;
+            font-weight: 400;
+            color: #fff;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 80px;
+        }
+
+        @media (min-width: 768px) {
+            .app-label {
+                font-size: 13px;
+                max-width: 96px;
+            }
+        }
+
+        /* iOS 7 Frosted Glass Dock (4 icons on iPhone, 6 icons on iPad) */
+        .ios-dock-wrapper {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .ios-dock {
+            width: 100vw;
+            padding: 12px 20px 76px 20px;
+            background: rgba(255, 255, 255, 0.28);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            display: flex;
+            justify-content: center;
+            border-top: 0.5px solid rgba(255, 255, 255, 0.35);
+        }
+
+        .ios-dock-inner {
+            width: 100%;
+            max-width: 440px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        .ipad-only-dock {
+            display: none;
+        }
+
+        @media (min-width: 768px) {
+            .ios-dock {
+                padding: 16px 48px 80px 48px;
+            }
+            .ios-dock-inner {
+                max-width: 760px;
+                grid-template-columns: repeat(6, 1fr);
+                gap: 24px;
+            }
+            .ipad-only-dock {
+                display: flex;
+            }
+        }
+
+        /* Page Dots */
+        .page-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            padding: 4px 12px;
+        }
+        .page-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.4);
+            transition: background 0.25s ease, transform 0.2s ease;
+        }
+        .page-dot.active {
+            background: #fff;
+            transform: scale(1.15);
+        }
+
+        /* Horizontal Swipeable Home Screen Pages */
+        .home-pages-viewport {
+            width: 100%;
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .home-pages-track {
+            display: flex;
+            width: 200%;
+            height: 100%;
+            transition: transform 0.42s var(--ios-spring);
+            will-change: transform;
+        }
+
+        .home-page {
+            width: 50%;
+            height: 100%;
+            flex-shrink: 0;
+        }
+
+        /* iOS 7 Apple Boot / Software Update Screen */
+        .apple-boot-screen {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 44px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+        .apple-boot-screen.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .boot-progress-track {
+            width: 210px;
+            height: 3.5px;
+            background: rgba(255, 255, 255, 0.22);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .boot-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: #fff;
+            border-radius: 4px;
+            transition: width 0.25s linear;
+        }
+
+        /* =========================================================
+           TRUE iOS 7 SPRING-LOADED APP OPENING/CLOSING ANIMATION
+           ========================================================= */
+        .app-window {
+            position: absolute;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #fff;
+            z-index: 40;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            padding-top: 0;
+            padding-bottom: 66px;
+            opacity: 0;
+            pointer-events: none;
+            will-change: transform, opacity, border-radius;
+        }
+
+        .app-window.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* iOS 7 Navigation Header inside Apps */
+        .ios-nav-header {
+            height: 44px;
+            background: rgba(248, 248, 248, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 0.5px solid #c8c7cc;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            font-size: 17px;
+            font-weight: 600;
+            color: #000;
+            flex-shrink: 0;
+        }
+
+        .ios-blue-btn {
+            color: #007aff;
+            font-weight: 400;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .ios-blue-btn:active {
+            opacity: 0.4;
+        }
+
+        /* iOS 7 Control Center (Adapts width on iPad just like real iPadOS 7!) */
+        .control-center {
+            position: absolute;
+            left: 50%;
+            bottom: 0;
+            width: 100%;
+            max-width: 520px;
+            height: 365px;
+            background: rgba(242, 242, 247, 0.88);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-top-left-radius: 18px;
+            border-top-right-radius: 18px;
+            z-index: 70;
+            padding: 12px 22px 18px 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transform: translate(-50%, 100%);
+            transition: transform 0.45s var(--ios-spring);
+            box-shadow: 0 -6px 30px rgba(0, 0, 0, 0.28);
+        }
+
+        .control-center.open {
+            transform: translate(-50%, 0);
+        }
+
+        .cc-grabber {
+            width: 40px;
+            height: 5px;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 3px;
+            margin: 0 auto 6px auto;
+            cursor: pointer;
+        }
+
+        .cc-toggle {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 1px solid rgba(0, 0, 0, 0.15);
+            background: rgba(255, 255, 255, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #1c1c1e;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .cc-toggle.active {
+            background: #fff;
+            color: #007aff;
+            border-color: #fff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+        }
+
+        .cc-quick-app {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            border: 1px solid rgba(0, 0, 0, 0.15);
+            background: rgba(255, 255, 255, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: #1c1c1e;
+            cursor: pointer;
+        }
+        .cc-quick-app:active {
+            background: #fff;
+        }
+
+        /* Bottom Grab Zone for Control Center */
+        .cc-trigger-zone {
+            position: absolute;
+            bottom: 68px;
+            left: 20%;
+            right: 20%;
+            height: 18px;
+            z-index: 65;
+            cursor: ns-resize;
+        }
+
+        /* Custom Scrollbar inside apps */
+        .app-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .app-scroll::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+        }
+
+        /* Live Clock Icon Hands */
+        .clock-hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom center;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Full-Screen Retina Display (iPhone on small screens, iPad iOS 7 on large screens) -->
+    <div class="retina-screen" id="retina-screen">
+        
+        <!-- Authentic Black Apple Update / Boot Screen -->
+        <div class="apple-boot-screen" id="apple-boot-screen">
+            <i class="fa-brands fa-apple text-white text-6xl"></i>
+            <div class="boot-progress-track">
+                <div class="boot-progress-fill" id="boot-progress-fill"></div>
+            </div>
+        </div>
+
+        <!-- Screen Power Off Blackout -->
+        <div class="screen-off-overlay" id="screen-off" onclick="toggleScreenPower()"></div>
+
+        <!-- Dynamic iOS 7 Bokeh Wallpaper -->
+        <div class="ios-wallpaper" id="ios-wallpaper">
+            <div class="bokeh-circle" style="width: 180px; height: 180px; top: 12%; left: 10%;"></div>
+            <div class="bokeh-circle" style="width: 240px; height: 240px; top: 45%; right: 5%; animation-delay: -3s;"></div>
+        </div>
+
+        <!-- Authentic Concave Home Button at Bottom Center -->
+        <div class="hardware-home-bar">
+            <button class="hardware-home-btn" onclick="pressHomeButton()" title="Home Button (or press Escape)" aria-label="Home Button">
+                <div class="hardware-home-square"></div>
+            </button>
+        </div>
+
+        <!-- iOS 7 Lock Screen -->
+        <div class="lock-screen" id="lock-screen">
+            <div class="text-center mt-4">
+                <div class="lock-time" id="lock-time">9:41</div>
+                <div class="lock-date" id="lock-date">Tuesday, September 10</div>
+            </div>
+
+            <div class="w-full flex flex-col items-center gap-5">
+                <div class="slide-to-unlock" onclick="unlockScreen()">
+                    <i class="fa-solid fa-chevron-right text-base"></i> slide to unlock
+                </div>
+                <div class="w-full max-w-2xl flex justify-between items-center px-2">
+                    <div class="w-9 h-1 bg-white/40 rounded-full mx-auto"></div>
+                    <i class="fa-solid fa-camera text-white/80 text-xl cursor-pointer hover:text-white transition" onclick="unlockAndOpen('camera')"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- iOS 7 Home Screen (Adapts between iPhone 4x5 & iPad 5-col + 6-icon Dock) -->
+        <div class="home-screen locked-state" id="home-screen">
+            <!-- Swipeable Multi-Page Viewport -->
+            <div class="home-pages-viewport" id="home-pages-viewport">
+                <div class="home-pages-track" id="home-pages-track">
+                    <!-- PAGE 1 -->
+                    <div class="home-page">
+                        <div class="app-grid" id="home-app-grid">
+                            <!-- Row 1 -->
+                            <div class="app-item" onclick="openApp('messages', this)">
+                                <div class="app-icon bg-gradient-to-b from-[#5bf675] to-[#28cd41]">
+                                    <i class="fa-solid fa-comment"></i>
+                                </div>
+                                <span class="app-label">Messages</span>
+                            </div>
+
+                            <div class="app-item" onclick="openApp('calendar', this)">
+                                <div class="app-icon bg-white flex flex-col justify-center items-center text-black">
+                                    <span class="text-[10px] md:text-[12px] font-bold text-[#ff3b30] uppercase tracking-wider leading-none mt-1" id="cal-icon-day">TUE</span>
+                                    <span class="text-[28px] md:text-[36px] font-light text-gray-900 leading-none mt-0.5" id="cal-icon-date">10</span>
+                                </div>
+                                <span class="app-label">Calendar</span>
+                            </div>
+
+                            <div class="app-item" onclick="openApp('photos', this)">
+                                <div class="app-icon bg-white">
+                                    <!-- Iconic iOS 7 Pinwheel Flower Icon -->
+                                    <svg viewBox="0 0 100 100" class="w-4/5 h-4/5">
+                                        <ellipse cx="50" cy="24" rx="11" ry="20" fill="#ff9500" opacity="0.9"/>
+                                        <ellipse cx="50" cy="24" rx="11" ry="20" fill="#ffcc00" opacity="0.9" transform="rotate(45 50 50)"/>
+                                        <ellipse cx="50" cy="24" rx="11" ry="20" fill="#4cd964" opacity="0.9" transform="rotate(90 50 50)"/>
+                                        <ellipse cx="50" cy="24" rx="11" ry="20" fill="#5ac8fa" opacity="0.9" transform="rotate(135 50 50)"/>
+                                        <ellipse cx="50" cy="24" rx="11" ry="20" fill="#007aff" opacity="0.9" transform="rotate(180 50 50)"/>
+                                        <ellipse cx="50" cy="24" rx="11" ry="20" fill="#5856d6" opacity="0.9" transform="rotate(225 50 50)"/>
+                                        <ellipse cx="50" cy="24" rx="11" ry="20" fill="#ff2d55" opacity="0.9" transform="rotate(270 50 50)"/>
+                                        <ellipse cx="50" cy="24" rx="11" ry="20" fill="#ff3b30" opacity="0.9" transform="rotate(315 50 50)"/>
+                                    </svg>
+                                </div>
+                                <span class="app-label">Photos</span>
+                            </div>
+
+                            <div class="app-item" onclick="openApp('camera', this)">
+                                <div class="app-icon bg-gradient-to-b from-[#d1d1d6] to-[#8e8e93] text-gray-900">
+                                    <i class="fa-solid fa-camera"></i>
+                                </div>
+                                <span class="app-label">Camera</span>
+                            </div>
+
+                            <!-- Row 2 -->
+                            <div class="app-item" onclick="openApp('weather', this)">
+                                <div class="app-icon bg-gradient-to-b from-[#1d62f0] to-[#1ad6fd]">
+                                    <div class="relative flex items-center justify-center">
+                                        <i class="fa-solid fa-sun text-[#ffcc00] text-2xl md:text-3xl -translate-y-1 -translate-x-1"></i>
+                                        <i class="fa-solid fa-cloud text-white text-xl md:text-2xl translate-y-1.5 translate-x-1.5 absolute"></i>
+                                    </div>
+                                </div>
+                                <span class="app-label">Weather</span>
+                            </div>
+
+                            <div class="app-item" onclick="openApp('clock', this)">
+                                <div class="app-icon bg-black p-1.5">
+                                    <!-- Live Analog Clock Icon -->
+                                    <div class="w-full h-full rounded-full bg-white relative flex items-center justify-center">
+                                        <div class="clock-hand w-[2px] h-[28%] bg-black" id="icon-hour-hand"></div>
+                                        <div class="clock-hand w-[1.5px] h-[38%] bg-black" id="icon-min-hand"></div>
+                                        <div class="clock-hand w-[1px] h-[42%] bg-[#ff3b30]" id="icon-sec-hand"></div>
+                                        <div class="w-1.5 h-1.5 rounded-full bg-[#ff3b30] z-10"></div>
+                                    </div>
+                                </div>
+                                <span class="app-label">Clock</span>
+                            </div>
+
+                            <div class="app-item" onclick="openApp('maps', this)">
+                                <div class="app-icon bg-gradient-to-b from-[#63da38] to-[#34c759] relative overflow-hidden">
+                                    <div class="absolute inset-0 bg-[#f2f2f7] opacity-90"></div>
+                                    <div class="absolute w-full h-3 bg-[#ffcc00] top-1/2 -translate-y-1/2 rotate-12 border-y border-orange-400"></div>
+                                    <div class="absolute h-full w-3 bg-[#007aff] left-1/3 -rotate-12"></div>
+                                    <div class="relative z-10 w-6 h-6 rounded-full bg-[#007aff] border-2 border-white shadow flex items-center justify-center text-white text-[10px]">
+                                        <i class="fa-solid fa-location-arrow"></i>
+                                    </div>
+                                </div>
+                                <span class="app-label">Maps</span>
+                            </div>
+
+                            <div class="app-item" onclick="openApp('notes', this)">
+                                <div class="app-icon bg-white flex flex-col justify-between overflow-hidden">
+                                    <div class="w-full h-1/3 bg-gradient-to-b from-[#ffcc00] to-[#ff9500]"></div>
+                                    <div class="w-full h-2/3 flex flex-col justify-evenly px-2 py-1">
+                                        <div class="w-full h-[1px] bg-gray-300"></div>
+                                        <div class="w-full h-[1px] bg-gray-300"></div>
+                                        <div class="w-full h-[1px] bg-gray-300"></div>
+                                    </div>
+                                </div>
+                                <span class="app-label">Notes</span>
+                            </div>
+
+                            <!-- Row 3 -->
+                            <div class="app-item" onclick="openApp('reminders', this)">
+                                <div class="app-icon bg-white flex flex-col justify-evenly px-2.5 py-2">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-[#ff3b30]"></span>
+                                        <div class="flex-1 h-[1px] bg-gray-300"></div>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-[#ff9500]"></span>
+                                        <div class="flex-1 h-[1px] bg-gray-300"></div>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-[#007aff]"></span>
+                                        <div class="flex-1 h-[1px] bg-gray-300"></div>
+                                    </div>
+                                </div>
+                                <span class="app-label">Reminders</span>
+                            </div>
+
+                            <div class="app-item" onclick="openApp('stocks', this)">
+                                <div class="app-icon bg-gradient-to-b from-[#1c1c1e] to-[#000000]">
+                                    <svg viewBox="0 0 60 60" class="w-4/5 h-4/5">
+                                        <polyline fill="none" stroke="#5ac8fa" stroke-width="2.5" points="4,42 16,32 26,38 38,18 48,24 56,12"/>
+                                        <circle cx="38" cy="18" r="3" fill="#fff"/>
+                                    </svg>
+                                </div>
+                                <span class="app-label">Stocks</span>
+                            </div>
+
+                            <div class="app-item" onclick="openApp('calculator', this)">
+                                <div class="app-icon bg-[#1c1c1e] p-1.5 grid grid-cols-2 gap-1">
+                                    <div class="bg-[#8e8e93] rounded-sm flex items-center justify-center text-[10px] font-bold">+</div>
+                                    <div class="bg-[#8e8e93] rounded-sm flex items-center justify-center text-[10px] font-bold">−</div>
+                                    <div class="bg-[#8e8e93] rounded-sm flex items-center justify-center text-[10px] font-bold">×</div>
+                                    <div class="bg-[#ff9500] rounded-sm flex items-center justify-center text-[10px] font-bold">=</div>
+                                </div>
+                                <span class="app-label">Calculator</span>
+                            </div>
+
+                            <div class="app-item" onclick="openApp('settings', this)">
+                                <div class="app-icon bg-gradient-to-b from-[#d1d1d6] to-[#8e8e93] text-gray-800 relative">
+                                    <i class="fa-solid fa-gear"></i>
+                                    <span id="settings-badge" class="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#ff3b30] text-white text-[10px] font-bold flex items-center justify-center shadow">1</span>
+                                </div>
+                                <span class="app-label">Settings</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PAGE 2 (App Store + User Installed Apps) -->
+                    <div class="home-page">
+                        <div class="app-grid" id="home-app-grid-page2">
+                            <!-- App Store always lives on Page 2 -->
+                            <div class="app-item" onclick="openApp('appstore', this)">
+                                <div class="app-icon bg-gradient-to-b from-[#1ad6fd] to-[#1d62f0]">
+                                    <i class="fa-brands fa-app-store-ios text-white text-3xl md:text-4xl"></i>
+                                </div>
+                                <span class="app-label">App Store</span>
+                            </div>
+                            <!-- Dynamically installed apps render here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Page Dots + Frosted Glass Dock -->
+            <div class="ios-dock-wrapper">
+                <div class="page-dots" onclick="toggleHomePage()" title="Tap or Swipe to switch Home Screen pages">
+                    <div class="page-dot active" id="page-dot-0"></div>
+                    <div class="page-dot" id="page-dot-1"></div>
+                </div>
+
+                <div class="ios-dock">
+                    <div class="ios-dock-inner">
+                        <div class="app-item" onclick="openApp('phone', this)">
+                            <div class="app-icon bg-gradient-to-b from-[#5bf675] to-[#28cd41]">
+                                <i class="fa-solid fa-phone"></i>
+                            </div>
+                            <span class="app-label">Phone</span>
+                        </div>
+
+                        <div class="app-item" onclick="openApp('mail', this)">
+                            <div class="app-icon bg-gradient-to-b from-[#1d62f0] to-[#1ad6fd]">
+                                <i class="fa-solid fa-envelope"></i>
+                            </div>
+                            <span class="app-label">Mail</span>
+                        </div>
+
+                        <div class="app-item" onclick="openApp('safari', this)">
+                            <div class="app-icon bg-white p-1">
+                                <div class="w-full h-full rounded-full bg-gradient-to-b from-[#1ad6fd] to-[#1d62f0] flex items-center justify-center relative">
+                                    <i class="fa-regular fa-compass text-white text-3xl md:text-4xl"></i>
+                                </div>
+                            </div>
+                            <span class="app-label">Safari</span>
+                        </div>
+
+                        <div class="app-item" onclick="openApp('music', this)">
+                            <div class="app-icon bg-gradient-to-b from-[#ff5e3a] to-[#ff2a68]">
+                                <i class="fa-solid fa-music"></i>
+                            </div>
+                            <span class="app-label">Music</span>
+                        </div>
+
+                        <!-- Extra iPadOS 7 Dock Icons on Tablet Screens -->
+                        <div class="app-item ipad-only-dock" onclick="openApp('messages', this)">
+                            <div class="app-icon bg-gradient-to-b from-[#5bf675] to-[#28cd41]">
+                                <i class="fa-solid fa-comment"></i>
+                            </div>
+                            <span class="app-label">Messages</span>
+                        </div>
+
+                        <div class="app-item ipad-only-dock" onclick="openApp('settings', this)">
+                            <div class="app-icon bg-gradient-to-b from-[#d1d1d6] to-[#8e8e93] text-gray-800">
+                                <i class="fa-solid fa-gear"></i>
+                            </div>
+                            <span class="app-label">Settings</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             DYNAMIC APP WINDOW CONTAINER
+             ========================================================= -->
+        <div class="app-window" id="app-window">
+            <div class="ios-nav-header" id="app-nav-header">
+                <span class="w-16 text-left ios-blue-btn text-sm" id="app-nav-left"></span>
+                <span id="app-window-title">App</span>
+                <span class="w-16 text-right ios-blue-btn text-sm" id="app-nav-action"></span>
+            </div>
+            <div class="flex-1 overflow-y-auto app-scroll bg-[#efeff4]" id="app-window-body"></div>
+        </div>
+
+        <!-- Bottom Swipe-Up Trigger Zone for Control Center -->
+        <div class="cc-trigger-zone" onclick="toggleControlCenter()" title="Tap or Swipe Up for Control Center"></div>
+
+        <!-- iOS 7 Control Center -->
+        <div class="control-center" id="control-center">
+            <div class="cc-grabber" onclick="toggleControlCenter()"></div>
+
+            <!-- Quick Toggles Row -->
+            <div class="flex justify-between items-center px-2">
+                <button class="cc-toggle" onclick="this.classList.toggle('active')" title="Airplane Mode">
+                    <i class="fa-solid fa-plane"></i>
+                </button>
+                <button class="cc-toggle active" onclick="this.classList.toggle('active')" title="Wi-Fi">
+                    <i class="fa-solid fa-wifi"></i>
+                </button>
+                <button class="cc-toggle active" onclick="this.classList.toggle('active')" title="Bluetooth">
+                    <i class="fa-brands fa-bluetooth-b"></i>
+                </button>
+                <button class="cc-toggle" onclick="this.classList.toggle('active')" title="Do Not Disturb">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <button class="cc-toggle" onclick="this.classList.toggle('active')" title="Orientation Lock">
+                    <i class="fa-solid fa-lock"></i>
+                </button>
+            </div>
+
+            <!-- Brightness Slider -->
+            <div class="flex items-center gap-3 px-2 py-2 border-y border-black/10">
+                <i class="fa-solid fa-sun text-xs text-gray-500"></i>
+                <input type="range" min="35" max="100" value="100" class="flex-1 accent-[#007aff] cursor-pointer" oninput="adjustBrightness(this.value)">
+                <i class="fa-solid fa-sun text-lg text-gray-700"></i>
+            </div>
+
+            <!-- Media Playback Controls -->
+            <div class="flex flex-col items-center gap-1 py-1">
+                <div class="text-xs font-medium text-gray-600" id="cc-track-title">iOS 7 Acoustic Marimba</div>
+                <div class="flex items-center gap-8 text-xl text-gray-800 mt-1">
+                    <button class="active:opacity-40"><i class="fa-solid fa-backward"></i></button>
+                    <button class="active:opacity-40" id="cc-play-btn" onclick="toggleCCPlay()"><i class="fa-solid fa-play"></i></button>
+                    <button class="active:opacity-40"><i class="fa-solid fa-forward"></i></button>
+                </div>
+            </div>
+
+            <!-- Quick Utility Apps Row -->
+            <div class="flex justify-between items-center px-2 pt-1 border-t border-black/10">
+                <button class="cc-quick-app" id="cc-flashlight" onclick="toggleFlashlight(this)" title="Flashlight">
+                    <i class="fa-solid fa-bolt"></i>
+                </button>
+                <button class="cc-quick-app" onclick="toggleControlCenter(); openApp('clock')" title="Clock">
+                    <i class="fa-regular fa-clock"></i>
+                </button>
+                <button class="cc-quick-app" onclick="toggleControlCenter(); openApp('calculator')" title="Calculator">
+                    <i class="fa-solid fa-calculator"></i>
+                </button>
+                <button class="cc-quick-app" onclick="toggleControlCenter(); openApp('camera')" title="Camera">
+                    <i class="fa-solid fa-camera"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           LOCAL STORAGE PERSISTENCE & INITIALIZATION
+           ========================================================= */
+        const STORAGE_KEY = 'ios7_simulator_state_v1';
+
+        let isUnlocked = false;
+        let activeAppId = null;
+        let lastIconRect = null;
+        let isAnimating = false;
+        let wallpaperIndex = 0;
+        let currentHomePage = 0;
+        let isUpdatedTo713 = false;
+        let settingsView = 'main'; // 'main' | 'general' | 'update'
+        let installedApps = ['sketchpad']; // Default sample app on Page 2, user can install more!
+
+        // Catalog of real interactive apps installable via App Store
+        const appStoreCatalog = [
+            {
+                id: 'flappy',
+                name: 'Flappy 7',
+                developer: 'DotGEARS',
+                category: 'Games',
+                rating: '4.8',
+                iconBg: 'from-[#5ac8fa] to-[#34c759]',
+                iconHtml: '<i class="fa-solid fa-dove text-yellow-300"></i>',
+                desc: 'Tap anywhere to flap through pipes in this classic 2013 arcade hit.'
+            },
+            {
+                id: 'game2048',
+                name: '2048',
+                developer: 'Gabriele Cirulli',
+                category: 'Puzzle',
+                rating: '4.9',
+                iconBg: 'from-[#ffcc00] to-[#ff9500]',
+                iconHtml: '<span class="font-bold text-lg md:text-xl tracking-tight">2048</span>',
+                desc: 'Slide numbered tiles on the grid to combine them and reach the 2048 tile.'
+            },
+            {
+                id: 'sketchpad',
+                name: 'Sketchpad',
+                developer: 'Apple Design Lab',
+                category: 'Creativity',
+                rating: '4.7',
+                iconBg: 'from-[#ff2d55] to-[#5856d6]',
+                iconHtml: '<i class="fa-solid fa-paintbrush"></i>',
+                desc: 'Smooth multi-color finger drawing canvas with instant PNG export.'
+            },
+            {
+                id: 'voicememos',
+                name: 'Voice Memos',
+                developer: 'Apple Inc.',
+                category: 'Utilities',
+                rating: '4.6',
+                iconBg: 'from-[#1c1c1e] to-[#3a3a3c]',
+                iconHtml: '<i class="fa-solid fa-microphone text-[#ff3b30]"></i>',
+                desc: 'Record quick voice notes with a live waveform visualizer and saved clips.'
+            },
+            {
+                id: 'tictactoe',
+                name: 'Tic-Tac-Toe',
+                developer: 'iOS 7 Arcade',
+                category: 'Board',
+                rating: '4.5',
+                iconBg: 'from-[#34aadc] to-[#007aff]',
+                iconHtml: '<i class="fa-solid fa-hashtag"></i>',
+                desc: 'Challenge a smart iOS 7 AI opponent in classic X vs O matches.'
+            }
+        ];
+
+        // Calculator state
+        let calcDisplay = '0';
+        let calcPrev = null;
+        let calcOp = null;
+        let calcResetNext = false;
+
+        // Notes state
+        let savedNotes = [
+            { id: 1, title: 'iOS 7 Design Notes', body: 'Translucent frosted glass layers, crisp Helvetica Neue typography, and physics-based spring animations.' },
+            { id: 2, title: 'Shopping List', body: '• Polycarbonate iPhone 5C Case\n• Lightning Cable\n• EarPods' }
+        ];
+        let selectedNoteIdx = 0;
+
+        // Messages state
+        let selectedConversationIdx = 0;
+        let conversations = [
+            {
+                name: 'Craig Federighi',
+                role: 'Software Engineering',
+                time: '9:41 AM',
+                messages: [
+                    { sender: 'them', text: 'Hey! Have you tried the new iOS 7 update yet?' },
+                    { sender: 'me', text: 'Just installed it! Everything I do saves to localStorage automatically.' }
+                ]
+            },
+            {
+                name: 'Jony Ive',
+                role: 'Industrial Design',
+                time: 'Yesterday',
+                messages: [
+                    { sender: 'them', text: 'How does the split-screen iPad layout feel on larger displays?' },
+                    { sender: 'me', text: 'Super clean—every app adapts seamlessly to tablet width!' }
+                ]
+            },
+            {
+                name: 'Tim Cook',
+                role: 'Cupertino',
+                time: 'Tuesday',
+                messages: [
+                    { sender: 'them', text: 'Good morning! Loving the iPhone 5C and iPad iOS 7 experience.' }
+                ]
+            }
+        ];
+        let chatMessages = conversations[0].messages;
+
+        // Interactive App States
+        let phoneNumber = '';
+        let phoneCallActive = false;
+        let remindersList = [
+            { id: 1, text: 'Try out iOS 7 Control Center', done: true },
+            { id: 2, text: 'Install iOS 7.1.3 in Settings > General', done: false },
+            { id: 3, text: 'Download new apps on Home Screen Page 2', done: false }
+        ];
+        let stopwatchInterval = null;
+        let stopwatchMs = 0;
+        let stopwatchRunning = false;
+        let stopwatchLaps = [];
+        let musicPlaying = false;
+        let currentTrackIdx = 0;
+        const musicTracks = [
+            { title: 'Opening (iOS 7 Ringtone)', artist: 'Apple Sound Design', album: 'iOS 7 System Sounds', color: 'from-[#ff5e3a] to-[#ff2a68]', duration: '0:30' },
+            { title: '1901', artist: 'Phoenix', album: 'Wolfgang Amadeus Phoenix', color: 'from-[#ff2d55] to-[#ff9500]', duration: '3:13' },
+            { title: 'Midnight City', artist: 'M83', album: 'Hurry Up, We’re Dreaming', color: 'from-[#5856d6] to-[#007aff]', duration: '4:03' }
+        ];
+        let safariUrl = 'apple.com/ios/ios7';
+        let safariPage = 'apple';
+        let cameraFilter = 'none';
+        let cameraFlash = false;
+        let capturedPhotos = [
+            { id: 1, title: 'Cupertino Sunset', gradient: 'from-[#ff5e3a] via-[#ff9500] to-[#ffcc00]' },
+            { id: 2, title: 'Infinite Loop', gradient: 'from-[#007aff] via-[#34aadc] to-[#5ac8fa]' },
+            { id: 3, title: 'iPhone 5C Green', gradient: 'from-[#4cd964] via-[#34c759] to-[#28cd41]' },
+            { id: 4, title: 'Night Bokeh', gradient: 'from-[#5856d6] via-[#af52de] to-[#ff2d55]' }
+        ];
+        let selectedMailIdx = 0;
+        const mailItems = [
+            { from: 'Jony Ive', subject: 'iOS 7 Typography & Translucency', time: '9:41 AM', preview: 'Notice how the frosted layers respond dynamically to the colors beneath them...', body: 'Team,\n\nWith iOS 7, we wanted to bring order to complexity. Notice how the frosted glass layers, ultra-thin Helvetica Neue typography, and physics-based spring animations create depth without heavy bevels.\n\nPress the physical Home button at any time to spring smoothly back to the Home Screen.\n\n— Jony' },
+            { from: 'Craig Federighi', subject: 'Software Update iOS 7.1.3 Available', time: 'Yesterday', preview: 'Open Settings > General > Software Update to install iOS 7.1.3...', body: 'Hey!\n\nA new iOS 7.1.3 update is ready in Settings > General > Software Update. Once installed, your device will reboot with the classic Apple update progress screen and unlock new features!\n\n— Craig' },
+            { from: 'App Store', subject: 'Welcome to iPhone 5C', time: 'Tuesday', preview: 'Swipe to Page 2 on your Home Screen to open the App Store and install apps.', body: 'Thank you for choosing iPhone 5C.\n\nSwipe right-to-left on your Home Screen to reach Page 2, where you can open the App Store and install real playable apps saved directly to localStorage.' }
+        ];
+        let selectedStock = 'AAPL';
+        const stocksData = {
+            AAPL: { name: 'Apple Inc.', price: '506.17', change: '+12.48 (+2.53%)', up: true, high: '509.20', low: '494.10', vol: '18.4M', points: '10,85 45,72 80,78 120,52 160,58 200,32 240,38 290,15' },
+            GOOG: { name: 'Google Inc.', price: '887.40', change: '+8.15 (+0.93%)', up: true, high: '890.00', low: '878.50', vol: '1.9M', points: '10,70 55,65 95,55 140,60 185,42 230,30 290,22' },
+            MSFT: { name: 'Microsoft Corp.', price: '33.82', change: '-0.44 (-1.28%)', up: false, high: '34.45', low: '33.60', vol: '32.1M', points: '10,25 60,32 110,45 165,40 215,62 260,70 290,78' },
+            TWTR: { name: 'Twitter, Inc.', price: '44.90', change: '+3.10 (+7.42%)', up: true, high: '45.50', low: '41.80', vol: '14.7M', points: '10,90 50,82 100,68 150,50 200,45 250,24 290,12' }
+        };
+        let voiceMemosList = [
+            { id: 1, title: 'New Recording 1', duration: '0:14', date: 'Today, 9:41 AM' }
+        ];
+        let tttBoard = Array(9).fill('');
+        let tttStatus = 'Your Turn (X)';
+        let board2048 = [2, 0, 0, 2, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        let score2048 = 0;
+
+        // Wallpapers collection
+        const wallpapers = [
+            'linear-gradient(145deg, #007aff 0%, #34aadc 35%, #5ac8fa 70%, #4cd964 100%)',
+            'linear-gradient(145deg, #ff2d55 0%, #ff5e3a 45%, #ff9500 85%, #ffcc00 100%)',
+            'linear-gradient(145deg, #5856d6 0%, #007aff 50%, #5ac8fa 100%)',
+            'linear-gradient(145deg, #1c1c1e 0%, #2c3e50 50%, #4ca1af 100%)'
+        ];
+
+        function saveStateToLocalStorage() {
+            try {
+                const payload = {
+                    wallpaperIndex,
+                    currentHomePage,
+                    isUpdatedTo713,
+                    installedApps,
+                    savedNotes,
+                    chatMessages,
+                    remindersList,
+                    capturedPhotos,
+                    voiceMemosList,
+                    board2048,
+                    score2048,
+                    calcDisplay
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (err) {
+                console.warn('Could not save state to localStorage:', err);
+            }
+        }
+
+        function loadStateFromLocalStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                if (typeof data.wallpaperIndex === 'number') wallpaperIndex = data.wallpaperIndex % wallpapers.length;
+                if (typeof data.currentHomePage === 'number') currentHomePage = data.currentHomePage;
+                if (typeof data.isUpdatedTo713 === 'boolean') isUpdatedTo713 = data.isUpdatedTo713;
+                if (Array.isArray(data.installedApps)) installedApps = data.installedApps;
+                if (Array.isArray(data.savedNotes)) savedNotes = data.savedNotes;
+                if (Array.isArray(data.chatMessages)) {
+                    chatMessages = data.chatMessages;
+                    conversations[0].messages = data.chatMessages;
+                }
+                if (Array.isArray(data.remindersList)) remindersList = data.remindersList;
+                if (Array.isArray(data.capturedPhotos)) capturedPhotos = data.capturedPhotos;
+                if (Array.isArray(data.voiceMemosList)) voiceMemosList = data.voiceMemosList;
+                if (Array.isArray(data.board2048) && data.board2048.length === 16) board2048 = data.board2048;
+                if (typeof data.score2048 === 'number') score2048 = data.score2048;
+                if (typeof data.calcDisplay === 'string') calcDisplay = data.calcDisplay;
+            } catch (err) {
+                console.warn('Could not load state from localStorage:', err);
+            }
+        }
+
+        /* =========================================================
+           HOME SCREEN PAGES, BADGES, LOGO & SOFTWARE UPDATE
+           ========================================================= */
+        function renderPage2Apps() {
+            const grid2 = document.getElementById('home-app-grid-page2');
+            if (!grid2) return;
+
+            const appStoreIconHtml = `
+                <div class="app-item" onclick="openApp('appstore', this)">
+                    <div class="app-icon bg-gradient-to-b from-[#1ad6fd] to-[#1d62f0]">
+                        <i class="fa-brands fa-app-store-ios text-white text-3xl md:text-4xl"></i>
+                    </div>
+                    <span class="app-label">App Store</span>
+                </div>
+            `;
+
+            const installedIconsHtml = installedApps
+                .map(id => appStoreCatalog.find(a => a.id === id))
+                .filter(Boolean)
+                .map(app => `
+                    <div class="app-item" onclick="openApp('${app.id}', this)">
+                        <div class="app-icon bg-gradient-to-b ${app.iconBg}">
+                            ${app.iconHtml}
+                        </div>
+                        <span class="app-label">${app.name}</span>
+                    </div>
+                `).join('');
+
+            grid2.innerHTML = appStoreIconHtml + installedIconsHtml;
+        }
+
+        function goToHomePage(pageIdx) {
+            currentHomePage = pageIdx === 1 ? 1 : 0;
+            const track = document.getElementById('home-pages-track');
+            const dot0 = document.getElementById('page-dot-0');
+            const dot1 = document.getElementById('page-dot-1');
+            if (track) {
+                track.style.transform = `translateX(-${currentHomePage * 50}%)`;
+            }
+            if (dot0) dot0.classList.toggle('active', currentHomePage === 0);
+            if (dot1) dot1.classList.toggle('active', currentHomePage === 1);
+            saveStateToLocalStorage();
+        }
+
+        function toggleHomePage() {
+            goToHomePage(currentHomePage === 0 ? 1 : 0);
+        }
+
+        function updateSettingsBadgeUI() {
+            const badge = document.getElementById('settings-badge');
+            if (badge) {
+                badge.style.display = isUpdatedTo713 ? 'none' : 'flex';
+            }
+        }
+
+        // Recreated iOS 7 number logo: white squircle badge with ultra-thin cyan-to-red gradient "7"
+        function getIOS7LogoSVG(size = 84) {
+            return `
+                <svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0 drop-shadow-sm">
+                    <defs>
+                        <linearGradient id="ios7SevenGrad" x1="26" y1="22" x2="72" y2="98" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#38f9d7"/>
+                            <stop offset="32%" stop-color="#007aff"/>
+                            <stop offset="68%" stop-color="#8e44ad"/>
+                            <stop offset="100%" stop-color="#ff3b30"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M26 4 C10 4 4 10 4 26 L4 94 C4 110 10 116 26 116 L94 116 C110 116 116 110 116 94 L116 26 C116 10 110 4 94 4 Z" fill="#ffffff" stroke="#d8d8dc" stroke-width="1.5"/>
+                    <path d="M30 22 H91 L46.5 98" stroke="url(#ios7SevenGrad)" stroke-width="4.2" stroke-linecap="square" stroke-linejoin="miter"/>
+                </svg>
+            `;
+        }
+
+        function startSoftwareUpdate() {
+            const label = document.getElementById('update-progress-label');
+            const btn = document.getElementById('install-update-btn');
+            if (btn) btn.disabled = true;
+            if (label) label.textContent = 'Preparing Update...';
+
+            setTimeout(() => {
+                const bootScreen = document.getElementById('apple-boot-screen');
+                const bootFill = document.getElementById('boot-progress-fill');
+                if (!bootScreen || !bootFill) return;
+
+                bootFill.style.width = '0%';
+                bootScreen.classList.add('active');
+
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += 8;
+                    bootFill.style.width = `${Math.min(100, progress)}%`;
+                    if (progress >= 100) {
+                        clearInterval(interval);
+                        isUpdatedTo713 = true;
+                        saveStateToLocalStorage();
+                        updateSettingsBadgeUI();
+                        renderPage2Apps();
+                        setTimeout(() => {
+                            bootScreen.classList.remove('active');
+                            if (activeAppId === 'settings') {
+                                renderSettingsView();
+                            }
+                        }, 450);
+                    }
+                }, 140);
+            }, 400);
+        }
+
+        /* =========================================================
+           LOCK SCREEN, HOME SCREEN & SPRING APP ANIMATIONS
+           ========================================================= */
+        function unlockScreen() {
+            const lockEl = document.getElementById('lock-screen');
+            const homeEl = document.getElementById('home-screen');
+            const wpEl = document.getElementById('ios-wallpaper');
+            if (lockEl) lockEl.classList.add('unlocked');
+            if (homeEl) homeEl.classList.remove('locked-state');
+            if (wpEl) wpEl.style.transform = 'scale(1.05)';
+            isUnlocked = true;
+        }
+
+        function unlockAndOpen(appId) {
+            unlockScreen();
+            setTimeout(() => openApp(appId), 260);
+        }
+
+        function openApp(appId, iconElement = null) {
+            if (isAnimating) return;
+            isAnimating = true;
+            activeAppId = appId;
+
+            const cc = document.getElementById('control-center');
+            if (cc && cc.classList.contains('open')) {
+                cc.classList.remove('open');
+            }
+
+            renderAppContent(appId);
+
+            const appWin = document.getElementById('app-window');
+            const homeEl = document.getElementById('home-screen');
+            const wpEl = document.getElementById('ios-wallpaper');
+            const screenEl = document.getElementById('retina-screen');
+
+            if (!appWin || !screenEl) {
+                isAnimating = false;
+                return;
+            }
+
+            const screenRect = screenEl.getBoundingClientRect();
+            const iconBox = iconElement ? (iconElement.querySelector('.app-icon') || iconElement) : null;
+            const iconRect = iconBox ? iconBox.getBoundingClientRect() : {
+                left: screenRect.left + screenRect.width / 2 - 30,
+                top: screenRect.top + screenRect.height / 2 - 30,
+                width: 60,
+                height: 60
+            };
+
+            lastIconRect = {
+                left: iconRect.left - screenRect.left,
+                top: iconRect.top - screenRect.top,
+                width: iconRect.width,
+                height: iconRect.height
+            };
+
+            const scaleX = lastIconRect.width / screenRect.width;
+            const scaleY = lastIconRect.height / screenRect.height;
+            const startCenterX = lastIconRect.left + lastIconRect.width / 2;
+            const startCenterY = lastIconRect.top + lastIconRect.height / 2;
+            const endCenterX = screenRect.width / 2;
+            const endCenterY = screenRect.height / 2;
+            const dx = startCenterX - endCenterX;
+            const dy = startCenterY - endCenterY;
+
+            appWin.style.transition = 'none';
+            appWin.style.borderRadius = '28px';
+            appWin.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${Math.max(0.12, scaleX)}, ${Math.max(0.12, scaleY)})`;
+            appWin.style.opacity = '0.2';
+            appWin.classList.add('is-open');
+
+            if (homeEl) homeEl.classList.add('app-open-state');
+            if (wpEl) {
+                wpEl.style.transform = 'scale(1.22)';
+                wpEl.style.filter = 'blur(8px)';
+            }
+
+            appWin.getBoundingClientRect();
+
+            requestAnimationFrame(() => {
+                appWin.style.transition = 'transform 0.52s var(--ios-spring), opacity 0.32s ease, border-radius 0.52s var(--ios-spring)';
+                appWin.style.transform = 'translate3d(0, 0, 0) scale(1, 1)';
+                appWin.style.opacity = '1';
+                appWin.style.borderRadius = '0px';
+
+                setTimeout(() => {
+                    isAnimating = false;
+                }, 520);
+            });
+        }
+
+        function closeApp() {
+            if (!activeAppId || isAnimating) return;
+            isAnimating = true;
+
+            const appWin = document.getElementById('app-window');
+            const homeEl = document.getElementById('home-screen');
+            const wpEl = document.getElementById('ios-wallpaper');
+            const screenEl = document.getElementById('retina-screen');
+
+            if (!appWin || !screenEl) {
+                activeAppId = null;
+                isAnimating = false;
+                return;
+            }
+
+            if (activeAppId === 'flappy') {
+                activeAppId = null;
+            }
+
+            const screenRect = screenEl.getBoundingClientRect();
+            const target = lastIconRect || {
+                left: screenRect.width / 2 - 30,
+                top: screenRect.height / 2 - 30,
+                width: 60,
+                height: 60
+            };
+
+            const scaleX = target.width / screenRect.width;
+            const scaleY = target.height / screenRect.height;
+            const startCenterX = target.left + target.width / 2;
+            const startCenterY = target.top + target.height / 2;
+            const endCenterX = screenRect.width / 2;
+            const endCenterY = screenRect.height / 2;
+            const dx = startCenterX - endCenterX;
+            const dy = startCenterY - endCenterY;
+
+            if (homeEl) homeEl.classList.remove('app-open-state');
+            if (wpEl) {
+                wpEl.style.transform = 'scale(1.05)';
+                wpEl.style.filter = 'blur(0px)';
+            }
+
+            appWin.style.transition = 'transform 0.46s var(--ios-zoom), opacity 0.34s ease, border-radius 0.46s var(--ios-zoom)';
+            appWin.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${Math.max(0.12, scaleX)}, ${Math.max(0.12, scaleY)})`;
+            appWin.style.opacity = '0';
+            appWin.style.borderRadius = '28px';
+
+            setTimeout(() => {
+                appWin.classList.remove('is-open');
+                appWin.style.transform = '';
+                appWin.style.opacity = '';
+                appWin.style.borderRadius = '';
+                activeAppId = null;
+                settingsView = 'main';
+                isAnimating = false;
+            }, 460);
+        }
+
+        function pressHomeButton() {
+            const screenOff = document.getElementById('screen-off');
+            if (screenOff && screenOff.classList.contains('active')) {
+                toggleScreenPower();
+                return;
+            }
+
+            const cc = document.getElementById('control-center');
+            if (cc && cc.classList.contains('open')) {
+                cc.classList.remove('open');
+                return;
+            }
+
+            if (activeAppId) {
+                closeApp();
+            } else if (!isUnlocked) {
+                unlockScreen();
+            } else if (currentHomePage !== 0) {
+                goToHomePage(0);
+            }
+        }
+
+        /* =========================================================
+           CONTROL CENTER, WALLPAPER, POWER & LIVE CLOCKS
+           ========================================================= */
+        function toggleControlCenter() {
+            const cc = document.getElementById('control-center');
+            if (cc) cc.classList.toggle('open');
+        }
+
+        function adjustBrightness(val) {
+            const screenEl = document.getElementById('retina-screen');
+            if (screenEl) {
+                screenEl.style.filter = `brightness(${val}%)`;
+            }
+        }
+
+        function toggleCCPlay() {
+            const btn = document.getElementById('cc-play-btn');
+            if (!btn) return;
+            const icon = btn.querySelector('i');
+            if (!icon) return;
+            if (icon.classList.contains('fa-play')) {
+                icon.classList.replace('fa-play', 'fa-pause');
+            } else {
+                icon.classList.replace('fa-pause', 'fa-play');
+            }
+        }
+
+        function toggleFlashlight(btn) {
+            btn.classList.toggle('active');
+            const wp = document.getElementById('ios-wallpaper');
+            if (!wp) return;
+            if (btn.classList.contains('active')) {
+                wp.style.boxShadow = 'inset 0 0 120px rgba(255,255,255,0.9)';
+                wp.style.filter = 'brightness(1.35)';
+            } else {
+                wp.style.boxShadow = 'none';
+                wp.style.filter = 'brightness(1)';
+            }
+        }
+
+        function cycleWallpaper() {
+            wallpaperIndex = (wallpaperIndex + 1) % wallpapers.length;
+            const wp = document.getElementById('ios-wallpaper');
+            if (wp) {
+                wp.style.background = wallpapers[wallpaperIndex];
+            }
+            saveStateToLocalStorage();
+        }
+
+        function toggleScreenPower() {
+            const offEl = document.getElementById('screen-off');
+            if (offEl) offEl.classList.toggle('active');
+        }
+
+        function updateClocks() {
+            const now = new Date();
+            let hours = now.getHours();
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+
+            const hours12 = hours % 12 || 12;
+            const timeStr = `${hours12}:${minutes < 10 ? '0' + minutes : minutes}`;
+
+            const lockTimeEl = document.getElementById('lock-time');
+            if (lockTimeEl) lockTimeEl.textContent = timeStr;
+
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const shortDays = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+            const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+            const lockDateEl = document.getElementById('lock-date');
+            if (lockDateEl) {
+                lockDateEl.textContent = `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}`;
+            }
+
+            const calDayEl = document.getElementById('cal-icon-day');
+            const calDateEl = document.getElementById('cal-icon-date');
+            if (calDayEl) calDayEl.textContent = shortDays[now.getDay()];
+            if (calDateEl) calDateEl.textContent = now.getDate();
+
+            const secDeg = seconds * 6;
+            const minDeg = minutes * 6 + seconds * 0.1;
+            const hourDeg = ((now.getHours() % 12) + minutes / 60) * 30;
+
+            const secHand = document.getElementById('icon-sec-hand');
+            const minHand = document.getElementById('icon-min-hand');
+            const hourHand = document.getElementById('icon-hour-hand');
+
+            if (secHand) secHand.style.transform = `translateX(-50%) rotate(${secDeg}deg)`;
+            if (minHand) minHand.style.transform = `translateX(-50%) rotate(${minDeg}deg)`;
+            if (hourHand) hourHand.style.transform = `translateX(-50%) rotate(${hourDeg}deg)`;
+        }
+
+        function renderAppContent(appId) {
+            const titleEl = document.getElementById('app-window-title');
+            const leftEl = document.getElementById('app-nav-left');
+            const actionEl = document.getElementById('app-nav-action');
+            const bodyEl = document.getElementById('app-window-body');
+            const headerEl = document.getElementById('app-nav-header');
+
+            // Reset header defaults before customizing per app
+            headerEl.style.background = 'rgba(248, 248, 248, 0.92)';
+            headerEl.style.color = '#000';
+            headerEl.style.borderBottom = '0.5px solid #c8c7cc';
+            leftEl.textContent = '';
+            leftEl.onclick = null;
+            actionEl.textContent = '';
+            actionEl.onclick = null;
+
+            switch (appId) {
+                case 'calculator':
+                    titleEl.textContent = 'Calculator';
+                    headerEl.style.background = '#1c1c1e';
+                    headerEl.style.color = '#fff';
+                    headerEl.style.borderBottom = '0.5px solid #333';
+                    bodyEl.innerHTML = `
+                        <div class="h-full bg-black flex flex-col justify-end p-4 md:p-8 max-w-md md:max-w-4xl mx-auto">
+                            <div id="calc-screen" class="text-white text-right text-6xl md:text-8xl font-thin tracking-tight px-3 py-4 md:py-6 overflow-hidden">${calcDisplay}</div>
+                            <div class="grid grid-cols-4 md:grid-cols-6 gap-3 md:gap-4 pb-4">
+                                <!-- Scientific row visible on iPad (md+) -->
+                                <button onclick="calcInput('C')" class="hidden md:flex items-center justify-center h-16 md:h-20 rounded-full bg-[#242426] text-white text-xl font-light active:brightness-150">(</button>
+                                <button onclick="calcInput('C')" class="hidden md:flex items-center justify-center h-16 md:h-20 rounded-full bg-[#242426] text-white text-xl font-light active:brightness-150">)</button>
+                                <button onclick="calcInput('C')" class="h-16 md:h-20 rounded-full bg-[#a5a5a5] text-black text-2xl font-normal active:brightness-125">AC</button>
+                                <button onclick="calcInput('+/-')" class="h-16 md:h-20 rounded-full bg-[#a5a5a5] text-black text-2xl font-normal active:brightness-125">+/-</button>
+                                <button onclick="calcInput('%')" class="h-16 md:h-20 rounded-full bg-[#a5a5a5] text-black text-2xl font-normal active:brightness-125">%</button>
+                                <button onclick="calcInput('/')" class="h-16 md:h-20 rounded-full bg-[#ff9500] text-white text-3xl font-normal active:brightness-125">÷</button>
+
+                                <button onclick="calcDisplay = String(Number(Math.sin(parseFloat(calcDisplay)).toFixed(6))); document.getElementById('calc-screen').textContent=calcDisplay;" class="hidden md:flex items-center justify-center h-16 md:h-20 rounded-full bg-[#242426] text-white text-xl font-light active:brightness-150">sin</button>
+                                <button onclick="calcDisplay = String(Number(Math.cos(parseFloat(calcDisplay)).toFixed(6))); document.getElementById('calc-screen').textContent=calcDisplay;" class="hidden md:flex items-center justify-center h-16 md:h-20 rounded-full bg-[#242426] text-white text-xl font-light active:brightness-150">cos</button>
+                                <button onclick="calcInput('7')" class="h-16 md:h-20 rounded-full bg-[#333333] text-white text-2xl font-light active:brightness-150">7</button>
+                                <button onclick="calcInput('8')" class="h-16 md:h-20 rounded-full bg-[#333333] text-white text-2xl font-light active:brightness-150">8</button>
+                                <button onclick="calcInput('9')" class="h-16 md:h-20 rounded-full bg-[#333333] text-white text-2xl font-light active:brightness-150">9</button>
+                                <button onclick="calcInput('*')" class="h-16 md:h-20 rounded-full bg-[#ff9500] text-white text-3xl font-normal active:brightness-125">×</button>
+
+                                <button onclick="calcDisplay = String(Number(Math.sqrt(Math.max(0, parseFloat(calcDisplay))).toFixed(6))); document.getElementById('calc-screen').textContent=calcDisplay;" class="hidden md:flex items-center justify-center h-16 md:h-20 rounded-full bg-[#242426] text-white text-xl font-light active:brightness-150">√x</button>
+                                <button onclick="calcDisplay = String(Number(Math.pow(parseFloat(calcDisplay), 2).toFixed(6))); document.getElementById('calc-screen').textContent=calcDisplay;" class="hidden md:flex items-center justify-center h-16 md:h-20 rounded-full bg-[#242426] text-white text-xl font-light active:brightness-150">x²</button>
+                                <button onclick="calcInput('4')" class="h-16 md:h-20 rounded-full bg-[#333333] text-white text-2xl font-light active:brightness-150">4</button>
+                                <button onclick="calcInput('5')" class="h-16 md:h-20 rounded-full bg-[#333333] text-white text-2xl font-light active:brightness-150">5</button>
+                                <button onclick="calcInput('6')" class="h-16 md:h-20 rounded-full bg-[#333333] text-white text-2xl font-light active:brightness-150">6</button>
+                                <button onclick="calcInput('-')" class="h-16 md:h-20 rounded-full bg-[#ff9500] text-white text-3xl font-normal active:brightness-125">−</button>
+
+                                <button onclick="calcDisplay = String(Number(Math.log10(Math.max(0.0001, parseFloat(calcDisplay))).toFixed(6))); document.getElementById('calc-screen').textContent=calcDisplay;" class="hidden md:flex items-center justify-center h-16 md:h-20 rounded-full bg-[#242426] text-white text-xl font-light active:brightness-150">log</button>
+                                <button onclick="calcDisplay = String(Number(Math.PI.toFixed(6))); document.getElementById('calc-screen').textContent=calcDisplay;" class="hidden md:flex items-center justify-center h-16 md:h-20 rounded-full bg-[#242426] text-white text-xl font-light active:brightness-150">π</button>
+                                <button onclick="calcInput('1')" class="h-16 md:h-20 rounded-full bg-[#333333] text-white text-2xl font-light active:brightness-150">1</button>
+                                <button onclick="calcInput('2')" class="h-16 md:h-20 rounded-full bg-[#333333] text-white text-2xl font-light active:brightness-150">2</button>
+                                <button onclick="calcInput('3')" class="h-16 md:h-20 rounded-full bg-[#333333] text-white text-2xl font-light active:brightness-150">3</button>
+                                <button onclick="calcInput('+')" class="h-16 md:h-20 rounded-full bg-[#ff9500] text-white text-3xl font-normal active:brightness-125">+</button>
+
+                                <button onclick="calcDisplay = String(Number(Math.E.toFixed(6))); document.getElementById('calc-screen').textContent=calcDisplay;" class="hidden md:flex items-center justify-center h-16 md:h-20 rounded-full bg-[#242426] text-white text-xl font-light active:brightness-150">e</button>
+                                <button onclick="calcDisplay = String(Math.floor(Math.random()*100)); document.getElementById('calc-screen').textContent=calcDisplay;" class="hidden md:flex items-center justify-center h-16 md:h-20 rounded-full bg-[#242426] text-white text-xl font-light active:brightness-150">Rand</button>
+                                <button onclick="calcInput('0')" class="col-span-2 h-16 md:h-20 rounded-full bg-[#333333] text-white text-2xl font-light text-left pl-7 active:brightness-150">0</button>
+                                <button onclick="calcInput('.')" class="h-16 md:h-20 rounded-full bg-[#333333] text-white text-2xl font-light active:brightness-150">.</button>
+                                <button onclick="calcInput('=')" class="h-16 md:h-20 rounded-full bg-[#ff9500] text-white text-3xl font-normal active:brightness-125">=</button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'messages': {
+                    const activeConv = conversations[selectedConversationIdx] || conversations[0];
+                    chatMessages = activeConv.messages;
+                    titleEl.textContent = activeConv.name;
+                    leftEl.textContent = 'Messages';
+                    actionEl.textContent = 'Clear';
+                    actionEl.onclick = () => {
+                        activeConv.messages = [{ sender: 'them', text: 'Conversation cleared! Send a new iMessage below.' }];
+                        if (selectedConversationIdx === 0) chatMessages = activeConv.messages;
+                        saveStateToLocalStorage();
+                        renderAppContent('messages');
+                    };
+                    bodyEl.innerHTML = `
+                        <div class="h-full w-full bg-white grid md:grid-cols-12">
+                            <!-- iPad Split View Conversations Sidebar -->
+                            <div class="hidden md:flex md:col-span-4 border-r border-gray-200 flex-col bg-[#f8f8f8]">
+                                <div class="p-3 border-b border-gray-200">
+                                    <div class="bg-[#e5e5ea] rounded-lg px-3 py-1.5 text-xs text-gray-500 flex items-center gap-2">
+                                        <i class="fa-solid fa-magnifying-glass"></i> Search Messages
+                                    </div>
+                                </div>
+                                <div class="divide-y divide-gray-200 overflow-y-auto flex-1">
+                                    ${conversations.map((c, idx) => `
+                                        <div onclick="selectedConversationIdx=${idx}; renderAppContent('messages')" class="p-3.5 cursor-pointer flex items-center gap-3 ${selectedConversationIdx===idx ? 'bg-[#007aff] text-white' : 'hover:bg-gray-100 text-gray-900'}">
+                                            <div class="w-10 h-10 rounded-full ${selectedConversationIdx===idx ? 'bg-white/25 text-white' : 'bg-gray-300 text-gray-700'} flex items-center justify-center font-semibold text-sm shrink-0">
+                                                ${c.name.split(' ').map(n => n[0]).join('')}
+                                            </div>
+                                            <div class="min-w-0 flex-1">
+                                                <div class="flex justify-between items-center">
+                                                    <span class="font-semibold text-sm truncate">${c.name}</span>
+                                                    <span class="text-[11px] ${selectedConversationIdx===idx ? 'text-white/80' : 'text-gray-400'}">${c.time}</span>
+                                                </div>
+                                                <div class="text-xs truncate ${selectedConversationIdx===idx ? 'text-white/90' : 'text-gray-500'}">${c.messages[c.messages.length - 1]?.text || ''}</div>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            <!-- Active Thread Pane -->
+                            <div class="md:col-span-8 flex flex-col h-full bg-white">
+                                <div id="msg-thread" class="flex-1 p-4 md:p-6 space-y-3 overflow-y-auto">
+                                    <div class="text-center text-[11px] text-gray-400 my-1">iMessage • ${activeConv.name}</div>
+                                    ${activeConv.messages.map(m => `
+                                        <div class="flex ${m.sender === 'me' ? 'justify-end' : 'justify-start'}">
+                                            <div class="px-4 py-2 rounded-2xl max-w-[75%] md:max-w-[60%] text-sm md:text-base ${m.sender === 'me' ? 'bg-[#007aff] text-white rounded-br-sm' : 'bg-[#e5e5ea] text-black rounded-bl-sm'}">
+                                                ${m.text}
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                                <div class="p-3 md:p-4 bg-[#f8f8f8] border-t border-gray-300 flex gap-2">
+                                    <input id="msg-input" type="text" placeholder="iMessage" class="flex-1 bg-white border border-gray-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-[#007aff]" onkeydown="if(event.key==='Enter') sendMessage()">
+                                    <button onclick="sendMessage()" class="text-[#007aff] font-semibold px-4 text-sm">Send</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                }
+
+                case 'notes': {
+                    if (selectedNoteIdx >= savedNotes.length) selectedNoteIdx = Math.max(0, savedNotes.length - 1);
+                    const activeNote = savedNotes[selectedNoteIdx];
+                    titleEl.textContent = 'Notes';
+                    actionEl.textContent = '+ New';
+                    actionEl.onclick = () => {
+                        savedNotes.unshift({ id: Date.now(), title: 'Untitled Note', body: 'Write something new in iOS 7 Notes...' });
+                        selectedNoteIdx = 0;
+                        saveStateToLocalStorage();
+                        renderAppContent('notes');
+                    };
+                    bodyEl.innerHTML = `
+                        <div class="h-full w-full grid md:grid-cols-12 bg-[#fffef7]">
+                            <!-- iPad Split View Notes Sidebar -->
+                            <div class="hidden md:flex md:col-span-4 border-r border-amber-200/80 flex-col bg-[#fbf9ee]">
+                                <div class="p-3 text-xs font-semibold uppercase tracking-wider text-amber-800/60 border-b border-amber-200/70">All iCloud Notes (${savedNotes.length})</div>
+                                <div class="divide-y divide-amber-200/60 overflow-y-auto flex-1">
+                                    ${savedNotes.map((n, idx) => `
+                                        <div onclick="selectedNoteIdx=${idx}; renderAppContent('notes')" class="p-4 cursor-pointer ${selectedNoteIdx===idx ? 'bg-amber-200/50' : 'hover:bg-amber-100/40'}">
+                                            <div class="font-semibold text-sm text-gray-900 truncate">${n.title || 'Untitled Note'}</div>
+                                            <div class="text-xs text-gray-500 truncate mt-1">${n.body}</div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            <!-- Full Tablet Editor Pane (iPad) + Compact List Fallback (iPhone) -->
+                            <div class="hidden md:flex md:col-span-8 flex-col p-6">
+                                ${activeNote ? `
+                                    <div class="flex justify-between items-center border-b border-amber-200/70 pb-3 mb-4">
+                                        <input type="text" value="${activeNote.title}" oninput="savedNotes[${selectedNoteIdx}].title = this.value; saveStateToLocalStorage();" class="text-2xl font-semibold text-gray-900 bg-transparent focus:outline-none flex-1">
+                                        <button onclick="savedNotes.splice(${selectedNoteIdx}, 1); saveStateToLocalStorage(); renderAppContent('notes')" class="text-xs text-[#ff3b30] px-3 py-1 rounded hover:bg-red-50">Delete Note</button>
+                                    </div>
+                                    <textarea oninput="savedNotes[${selectedNoteIdx}].body = this.value; saveStateToLocalStorage();" class="w-full flex-1 text-base text-gray-800 bg-transparent focus:outline-none resize-none leading-relaxed">${activeNote.body}</textarea>
+                                ` : '<div class="text-gray-400 text-sm">Tap + New to create a note.</div>'}
+                            </div>
+                            <div class="md:hidden p-4 space-y-3 overflow-y-auto">
+                                ${savedNotes.map((n, idx) => `
+                                    <div class="bg-[#fffef7] rounded-xl p-4 shadow-sm border border-amber-200/80">
+                                        <div class="flex justify-between items-center gap-2">
+                                            <input type="text" value="${n.title}" onchange="savedNotes[${idx}].title = this.value; saveStateToLocalStorage();" class="font-semibold text-gray-900 bg-transparent focus:outline-none flex-1">
+                                            <button onclick="savedNotes.splice(${idx}, 1); saveStateToLocalStorage(); renderAppContent('notes')" class="text-xs text-[#ff3b30] hover:underline">Delete</button>
+                                        </div>
+                                        <textarea rows="3" onchange="savedNotes[${idx}].body = this.value; saveStateToLocalStorage();" class="w-full text-sm text-gray-700 bg-transparent mt-2 focus:outline-none resize-none leading-relaxed">${n.body}</textarea>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                    break;
+                }
+
+                case 'reminders':
+                    titleEl.textContent = 'Reminders';
+                    actionEl.textContent = '+ Add';
+                    actionEl.onclick = () => {
+                        const input = document.getElementById('new-reminder-input');
+                        if (input && input.value.trim()) {
+                            remindersList.push({ id: Date.now(), text: input.value.trim(), done: false });
+                            saveStateToLocalStorage();
+                            renderAppContent('reminders');
+                        } else if (input) {
+                            input.focus();
+                        }
+                    };
+                    bodyEl.innerHTML = `
+                        <div class="h-full w-full grid md:grid-cols-12">
+                            <!-- iPad Split View Lists Sidebar -->
+                            <div class="hidden md:flex md:col-span-4 bg-[#f2f2f7] border-r border-gray-200 p-4 flex-col gap-3">
+                                <div class="bg-white rounded-xl p-3.5 shadow-sm border border-gray-200 flex justify-between items-center">
+                                    <span class="font-semibold text-[#ff9500] text-sm">Reminders</span>
+                                    <span class="font-bold text-gray-500 text-sm">${remindersList.filter(r => !r.done).length}</span>
+                                </div>
+                                <div class="bg-white/70 rounded-xl p-3.5 border border-gray-200/80 flex justify-between items-center">
+                                    <span class="font-medium text-gray-600 text-sm">Completed</span>
+                                    <span class="text-gray-400 text-sm">${remindersList.filter(r => r.done).length}</span>
+                                </div>
+                            </div>
+                            <div class="md:col-span-8 p-4 md:p-6 overflow-y-auto">
+                                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden max-w-3xl mx-auto">
+                                    <div class="p-4 border-b border-gray-200 flex justify-between items-center">
+                                        <span class="text-2xl font-light text-[#ff9500]">Reminders</span>
+                                        <span class="text-2xl font-light text-gray-400">${remindersList.filter(r => !r.done).length}</span>
+                                    </div>
+                                    <div class="divide-y divide-gray-200">
+                                        ${remindersList.map((r, idx) => `
+                                            <div class="p-3.5 flex items-center gap-3 cursor-pointer hover:bg-gray-50" onclick="remindersList[${idx}].done = !remindersList[${idx}].done; saveStateToLocalStorage(); renderAppContent('reminders')">
+                                                <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center ${r.done ? 'border-[#ff9500] bg-[#ff9500] text-white' : 'border-gray-300'}">
+                                                    ${r.done ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}
+                                                </div>
+                                                <span class="flex-1 text-sm md:text-base ${r.done ? 'line-through text-gray-400' : 'text-gray-900'}">${r.text}</span>
+                                            </div>
+                                        `).join('')}
+                                        <div class="p-3.5 flex items-center gap-3 bg-gray-50/60">
+                                            <i class="fa-solid fa-plus text-gray-400 text-sm ml-1"></i>
+                                            <input id="new-reminder-input" type="text" placeholder="New Reminder..." class="flex-1 bg-transparent text-sm md:text-base focus:outline-none" onkeydown="if(event.key==='Enter' && this.value.trim()){ remindersList.push({id:Date.now(), text:this.value.trim(), done:false}); saveStateToLocalStorage(); renderAppContent('reminders'); }">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'phone':
+                    titleEl.textContent = 'FaceTime Audio / Keypad';
+                    if (phoneCallActive) {
+                        headerEl.style.background = '#1c1c1e';
+                        headerEl.style.color = '#fff';
+                        bodyEl.innerHTML = `
+                            <div class="h-full bg-gradient-to-b from-[#1c1c1e] to-[#2c3e50] text-white flex flex-col items-center justify-between py-10 px-6">
+                                <div class="text-center">
+                                    <div class="text-3xl md:text-5xl font-light tracking-wide">${phoneNumber || 'Apple Cupertino'}</div>
+                                    <div class="text-sm text-emerald-400 mt-2 animate-pulse">calling FaceTime Audio...</div>
+                                </div>
+                                <div class="grid grid-cols-3 gap-6 md:gap-10 max-w-xs md:max-w-md w-full">
+                                    <div class="flex flex-col items-center gap-1.5"><div class="w-16 h-16 md:w-20 md:h-20 rounded-full border border-white/30 flex items-center justify-center text-xl"><i class="fa-solid fa-microphone-slash"></i></div><span class="text-xs">mute</span></div>
+                                    <div class="flex flex-col items-center gap-1.5"><div class="w-16 h-16 md:w-20 md:h-20 rounded-full border border-white/30 flex items-center justify-center text-xl"><i class="fa-solid fa-grip"></i></div><span class="text-xs">keypad</span></div>
+                                    <div class="flex flex-col items-center gap-1.5"><div class="w-16 h-16 md:w-20 md:h-20 rounded-full border border-white/30 flex items-center justify-center text-xl"><i class="fa-solid fa-volume-high"></i></div><span class="text-xs">speaker</span></div>
+                                </div>
+                                <button onclick="phoneCallActive = false; renderAppContent('phone')" class="w-16 h-16 md:w-20 md:h-20 rounded-full bg-[#ff3b30] text-white text-2xl flex items-center justify-center shadow-lg active:scale-95 transition">
+                                    <i class="fa-solid fa-phone-slash"></i>
+                                </button>
+                            </div>
+                        `;
+                    } else {
+                        const keys = [
+                            ['1', ''], ['2', 'ABC'], ['3', 'DEF'],
+                            ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'],
+                            ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ'],
+                            ['*', ''], ['0', '+'], ['#', '']
+                        ];
+                        bodyEl.innerHTML = `
+                            <div class="h-full bg-white grid md:grid-cols-12">
+                                <!-- iPad Quick Contacts Sidebar -->
+                                <div class="hidden md:flex md:col-span-5 border-r border-gray-200 bg-[#f8f8f8] flex-col p-5">
+                                    <div class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-3">Favorites & Recents</div>
+                                    <div class="bg-white rounded-2xl border border-gray-200 divide-y divide-gray-200 overflow-hidden">
+                                        ${[
+                                            { name: 'Apple Store Cupertino', num: '1-800-692-7753' },
+                                            { name: 'Craig Federighi', num: '408-996-1010' },
+                                            { name: 'Jony Ive', num: '408-555-0199' }
+                                        ].map(c => `
+                                            <div onclick="phoneNumber='${c.num}'; renderAppContent('phone')" class="p-4 flex justify-between items-center cursor-pointer hover:bg-gray-50">
+                                                <div>
+                                                    <div class="font-semibold text-sm text-gray-900">${c.name}</div>
+                                                    <div class="text-xs text-gray-500">${c.num}</div>
+                                                </div>
+                                                <i class="fa-solid fa-phone text-[#007aff]"></i>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                                <div class="md:col-span-7 flex flex-col items-center justify-between py-4 px-4 max-w-sm mx-auto w-full">
+                                    <div class="w-full flex items-center justify-center h-14 relative">
+                                        <span class="text-3xl font-light tracking-wider text-gray-900">${phoneNumber}</span>
+                                        ${phoneNumber ? `<button onclick="phoneNumber = phoneNumber.slice(0,-1); renderAppContent('phone')" class="absolute right-2 text-gray-400 hover:text-gray-600 p-2"><i class="fa-solid fa-delete-left text-xl"></i></button>` : ''}
+                                    </div>
+                                    <div class="grid grid-cols-3 gap-4 my-auto">
+                                        ${keys.map(([digit, letters]) => `
+                                            <button onclick="phoneNumber += '${digit}'; renderAppContent('phone')" class="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full border border-[#007aff]/40 flex flex-col items-center justify-center active:bg-[#007aff] active:text-white transition group">
+                                                <span class="text-2xl font-light leading-none">${digit}</span>
+                                                <span class="text-[9px] tracking-widest text-gray-400 group-active:text-white/80 mt-0.5 h-3">${letters}</span>
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                    <button onclick="phoneCallActive = true; renderAppContent('phone')" class="w-16 h-16 rounded-full bg-[#4cd964] text-white text-2xl flex items-center justify-center shadow-md active:brightness-90 mb-2">
+                                        <i class="fa-solid fa-phone"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    break;
+
+                case 'safari':
+                    titleEl.textContent = 'Safari';
+                    bodyEl.innerHTML = `
+                        <div class="h-full flex flex-col bg-white">
+                            <div class="p-2.5 bg-[#f8f8f8] border-b border-gray-300 flex items-center gap-2">
+                                <div class="flex-1 bg-[#e5e5ea] rounded-lg px-3 py-1.5 flex items-center gap-2 text-sm">
+                                    <i class="fa-solid fa-lock text-gray-500 text-xs"></i>
+                                    <input type="text" value="${safariUrl}" onkeydown="if(event.key==='Enter'){ safariUrl=this.value; safariPage=this.value.includes('wiki')?'wiki':'apple'; renderAppContent('safari'); }" class="bg-transparent flex-1 text-center text-gray-800 focus:outline-none">
+                                    <i class="fa-solid fa-rotate-right text-gray-500 text-xs cursor-pointer" onclick="renderAppContent('safari')"></i>
+                                </div>
+                            </div>
+                            <div class="px-3 py-2 bg-gray-50 border-b border-gray-200 flex gap-2 overflow-x-auto text-xs">
+                                <button onclick="safariUrl='apple.com/ios/ios7'; safariPage='apple'; renderAppContent('safari')" class="px-3 py-1 rounded-full ${safariPage==='apple' ? 'bg-[#007aff] text-white' : 'bg-white border border-gray-300 text-gray-700'}">Apple iOS 7</button>
+                                <button onclick="safariUrl='en.wikipedia.org/wiki/IPhone_5c'; safariPage='wiki'; renderAppContent('safari')" class="px-3 py-1 rounded-full ${safariPage==='wiki' ? 'bg-[#007aff] text-white' : 'bg-white border border-gray-300 text-gray-700'}">iPhone 5C Wiki</button>
+                            </div>
+                            <div class="flex-1 overflow-y-auto p-6 max-w-3xl mx-auto">
+                                ${safariPage === 'apple' ? `
+                                    <div class="text-center py-6 space-y-4">
+                                        <div class="text-xs uppercase tracking-widest text-[#007aff] font-semibold">iOS 7</div>
+                                        <h1 class="text-4xl sm:text-5xl font-thin text-gray-900">Completely redesigned.</h1>
+                                        <p class="text-gray-600 max-w-xl mx-auto leading-relaxed">With an all-new user interface, Control Center, AirDrop, and smarter multitasking, iOS 7 makes your iPhone 5C feel brand new.</p>
+                                        <div class="grid sm:grid-cols-3 gap-4 pt-6 text-left">
+                                            <div class="p-4 rounded-2xl bg-[#f2f2f7]">
+                                                <div class="text-[#007aff] font-semibold mb-1">Control Center</div>
+                                                <div class="text-xs text-gray-600">Swipe up from the bottom of any screen for instant access to Wi-Fi, brightness, and flashlight.</div>
+                                            </div>
+                                            <div class="p-4 rounded-2xl bg-[#f2f2f7]">
+                                                <div class="text-[#4cd964] font-semibold mb-1">For the Colorful</div>
+                                                <div class="text-xs text-gray-600">Built for the polycarbonate iPhone 5C in Green, Blue, Yellow, Pink, and White.</div>
+                                            </div>
+                                            <div class="p-4 rounded-2xl bg-[#f2f2f7]">
+                                                <div class="text-[#ff9500] font-semibold mb-1">Physics & Depth</div>
+                                                <div class="text-xs text-gray-600">Dynamic layers and spring animations respond naturally to your touch.</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ` : `
+                                    <div class="space-y-4">
+                                        <h1 class="text-3xl font-serif border-b pb-2">iPhone 5c</h1>
+                                        <p class="text-sm text-gray-700 leading-relaxed">The <strong>iPhone 5c</strong> is a smartphone designed and marketed by Apple Inc. It was unveiled on September 10, 2013 alongside the iPhone 5s, shipping with <strong>iOS 7</strong>.</p>
+                                        <div class="bg-[#f8f9fa] border border-gray-300 rounded-lg p-4 text-xs space-y-1.5">
+                                            <div><strong>Release date:</strong> September 20, 2013</div>
+                                            <div><strong>Operating system:</strong> iOS 7.0</div>
+                                            <div><strong>System on chip:</strong> Apple A6</div>
+                                            <div><strong>Colors:</strong> White, Pink, Yellow, Blue, Green</div>
+                                        </div>
+                                    </div>
+                                `}
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'camera':
+                    titleEl.textContent = 'Camera';
+                    headerEl.style.background = '#000';
+                    headerEl.style.color = '#fff';
+                    headerEl.style.borderBottom = 'none';
+                    actionEl.textContent = cameraFlash ? '⚡ On' : '⚡ Off';
+                    actionEl.onclick = () => {
+                        cameraFlash = !cameraFlash;
+                        renderAppContent('camera');
+                    };
+                    const filterStyles = {
+                        none: '',
+                        mono: 'grayscale(100%) contrast(1.2)',
+                        chrome: 'saturate(1.6) contrast(1.1)',
+                        fade: 'contrast(0.85) brightness(1.1) sepia(0.2)'
+                    };
+                    bodyEl.innerHTML = `
+                        <div class="h-full bg-black flex flex-col justify-between text-white">
+                            <div id="camera-viewfinder" style="filter: ${filterStyles[cameraFilter]}" class="flex-1 relative overflow-hidden bg-gradient-to-br from-[#007aff] via-[#34aadc] to-[#4cd964] flex items-center justify-center transition-all duration-300">
+                                <div class="w-24 h-24 border border-[#ffcc00] flex items-center justify-center">
+                                    <div class="w-1.5 h-1.5 rounded-full bg-[#ffcc00]"></div>
+                                </div>
+                                <div class="absolute bottom-3 text-xs tracking-widest uppercase text-[#ffcc00] font-semibold">PHOTO</div>
+                            </div>
+                            <div class="bg-black py-4 px-6 flex flex-col items-center gap-4">
+                                <div class="flex gap-4 text-xs">
+                                    ${['none', 'mono', 'chrome', 'fade'].map(f => `
+                                        <button onclick="cameraFilter='${f}'; renderAppContent('camera')" class="uppercase tracking-wider px-2.5 py-1 rounded ${cameraFilter===f ? 'text-[#ffcc00] font-bold' : 'text-gray-400'}">${f}</button>
+                                    `).join('')}
+                                </div>
+                                <div class="w-full max-w-md flex items-center justify-between">
+                                    <div onclick="openApp('photos')" class="w-12 h-12 rounded-lg bg-gradient-to-tr from-[#ff5e3a] to-[#ffcc00] border border-white/40 cursor-pointer"></div>
+                                    <button onclick="takeSimulatedPhoto()" class="w-16 h-16 rounded-full border-4 border-white p-1 flex items-center justify-center active:scale-90 transition">
+                                        <div class="w-full h-full rounded-full bg-white"></div>
+                                    </button>
+                                    <button onclick="cameraFilter = cameraFilter==='none' ? 'chrome' : 'none'; renderAppContent('camera')" class="w-12 h-12 rounded-full bg-white/15 flex items-center justify-center text-lg">
+                                        <i class="fa-solid fa-camera-rotate"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'photos':
+                    titleEl.textContent = 'Camera Roll';
+                    actionEl.textContent = `${capturedPhotos.length} Photos`;
+                    bodyEl.innerHTML = `
+                        <div class="w-full p-2 md:p-5 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2 md:gap-4">
+                            ${capturedPhotos.map(p => `
+                                <div class="aspect-square rounded-lg md:rounded-xl bg-gradient-to-br ${p.gradient} p-3 flex flex-col justify-end text-white shadow-sm relative overflow-hidden">
+                                    <div class="text-xs md:text-sm font-medium drop-shadow">${p.title}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                    break;
+
+                case 'clock':
+                    titleEl.textContent = 'Stopwatch & World Clock';
+                    const mins = Math.floor(stopwatchMs / 60000);
+                    const secs = Math.floor((stopwatchMs % 60000) / 1000);
+                    const centis = Math.floor((stopwatchMs % 1000) / 10);
+                    const formattedSW = `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}.${String(centis).padStart(2,'0')}`;
+                    bodyEl.innerHTML = `
+                        <div class="h-full bg-[#efeff4] grid md:grid-cols-12">
+                            <!-- iPad World Clocks Sidebar -->
+                            <div class="hidden md:flex md:col-span-5 bg-white border-r border-gray-200 p-6 flex-col justify-between">
+                                <div>
+                                    <div class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-4">World Clock</div>
+                                    <div class="divide-y divide-gray-200">
+                                        <div class="py-3.5 flex justify-between items-center">
+                                            <div><div class="font-semibold text-gray-900">Cupertino</div><div class="text-xs text-gray-400">Today, -3HRS</div></div>
+                                            <div class="text-3xl font-thin text-gray-900">9:41 AM</div>
+                                        </div>
+                                        <div class="py-3.5 flex justify-between items-center">
+                                            <div><div class="font-semibold text-gray-900">New York</div><div class="text-xs text-gray-400">Today, +0HRS</div></div>
+                                            <div class="text-3xl font-thin text-gray-900">12:41 PM</div>
+                                        </div>
+                                        <div class="py-3.5 flex justify-between items-center">
+                                            <div><div class="font-semibold text-gray-900">London</div><div class="text-xs text-gray-400">Today, +5HRS</div></div>
+                                            <div class="text-3xl font-thin text-gray-900">5:41 PM</div>
+                                        </div>
+                                        <div class="py-3.5 flex justify-between items-center">
+                                            <div><div class="font-semibold text-gray-900">Tokyo</div><div class="text-xs text-gray-400">Tomorrow, +14HRS</div></div>
+                                            <div class="text-3xl font-thin text-gray-900">2:41 AM</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="md:col-span-7 flex flex-col items-center justify-between p-6 max-w-lg mx-auto w-full">
+                                <div class="w-full bg-white rounded-2xl py-10 text-center shadow-sm border border-gray-200">
+                                    <div id="sw-display" class="text-5xl sm:text-6xl font-thin tabular-nums text-gray-900">${formattedSW}</div>
+                                </div>
+                                <div class="flex gap-8 my-4">
+                                    <button onclick="stopwatchLapOrReset()" class="w-20 h-20 rounded-full bg-white border border-gray-300 text-gray-700 font-medium shadow-sm active:bg-gray-100">
+                                        ${stopwatchRunning ? 'Lap' : 'Reset'}
+                                    </button>
+                                    <button onclick="toggleStopwatch()" class="w-20 h-20 rounded-full bg-white border ${stopwatchRunning ? 'border-[#ff3b30] text-[#ff3b30]' : 'border-[#4cd964] text-[#4cd964]'} font-medium shadow-sm active:bg-gray-100">
+                                        ${stopwatchRunning ? 'Stop' : 'Start'}
+                                    </button>
+                                </div>
+                                <div class="w-full flex-1 bg-white rounded-2xl border border-gray-200 overflow-y-auto divide-y divide-gray-100">
+                                    ${stopwatchLaps.map((lap, i) => `
+                                        <div class="px-4 py-2.5 flex justify-between text-sm">
+                                            <span class="text-gray-500">Lap ${stopwatchLaps.length - i}</span>
+                                            <span class="font-mono text-gray-900">${lap}</span>
+                                        </div>
+                                    `).join('') || '<div class="p-6 text-center text-xs text-gray-400">Tap Start to begin timing</div>'}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'music':
+                    titleEl.textContent = 'Music';
+                    const track = musicTracks[currentTrackIdx];
+                    bodyEl.innerHTML = `
+                        <div class="h-full bg-white grid md:grid-cols-12">
+                            <!-- iPad Tracklist Sidebar -->
+                            <div class="hidden md:flex md:col-span-5 border-r border-gray-200 bg-[#f8f8f8] flex-col p-5">
+                                <div class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-3">iOS 7 Featured Library</div>
+                                <div class="bg-white rounded-2xl border border-gray-200 divide-y divide-gray-200 overflow-hidden">
+                                    ${musicTracks.map((t, idx) => `
+                                        <div onclick="currentTrackIdx=${idx}; musicPlaying=true; renderAppContent('music')" class="p-4 flex items-center gap-3 cursor-pointer ${currentTrackIdx===idx ? 'bg-[#ff2d55]/10' : 'hover:bg-gray-50'}">
+                                            <div class="w-11 h-11 rounded-lg bg-gradient-to-br ${t.color} text-white flex items-center justify-center shrink-0">
+                                                <i class="fa-solid fa-music"></i>
+                                            </div>
+                                            <div class="min-w-0 flex-1">
+                                                <div class="font-semibold text-sm text-gray-900 truncate">${t.title}</div>
+                                                <div class="text-xs text-gray-500 truncate">${t.artist} • ${t.duration}</div>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            <div class="md:col-span-7 flex flex-col items-center justify-between p-6 max-w-md mx-auto w-full">
+                                <div class="w-56 h-56 sm:w-64 sm:h-64 rounded-2xl bg-gradient-to-br ${track.color} shadow-xl flex flex-col items-center justify-center text-white p-6 text-center">
+                                    <i class="fa-solid fa-music text-6xl mb-3 opacity-90"></i>
+                                    <div class="text-xs uppercase tracking-widest opacity-80">${track.album}</div>
+                                </div>
+                                <div class="w-full text-center">
+                                    <div class="text-xl font-semibold text-gray-900">${track.title}</div>
+                                    <div class="text-sm text-[#ff2d55] mt-0.5">${track.artist}</div>
+                                    <div class="w-full bg-gray-200 h-1 rounded-full mt-5 overflow-hidden">
+                                        <div class="bg-[#ff2d55] h-full ${musicPlaying ? 'w-2/3' : 'w-1/4'} transition-all duration-500"></div>
+                                    </div>
+                                    <div class="flex justify-between text-[11px] text-gray-400 mt-1">
+                                        <span>${musicPlaying ? '1:14' : '0:12'}</span>
+                                        <span>${track.duration}</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-10 text-3xl text-gray-900 pb-4">
+                                    <button onclick="currentTrackIdx = (currentTrackIdx - 1 + musicTracks.length) % musicTracks.length; renderAppContent('music')" class="active:opacity-40"><i class="fa-solid fa-backward"></i></button>
+                                    <button onclick="musicPlaying = !musicPlaying; renderAppContent('music')" class="w-16 h-16 rounded-full bg-[#ff2d55]/10 text-[#ff2d55] flex items-center justify-center active:scale-95">
+                                        <i class="fa-solid ${musicPlaying ? 'fa-pause' : 'fa-play'}"></i>
+                                    </button>
+                                    <button onclick="currentTrackIdx = (currentTrackIdx + 1) % musicTracks.length; renderAppContent('music')" class="active:opacity-40"><i class="fa-solid fa-forward"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'stocks':
+                    titleEl.textContent = 'Stocks';
+                    headerEl.style.background = '#1c1c1e';
+                    headerEl.style.color = '#fff';
+                    headerEl.style.borderBottom = '0.5px solid #333';
+                    const st = stocksData[selectedStock];
+                    bodyEl.innerHTML = `
+                        <div class="h-full bg-black text-white grid md:grid-cols-12">
+                            <div class="md:col-span-5 md:border-r md:border-white/15 divide-y divide-white/15">
+                                ${Object.entries(stocksData).map(([sym, info]) => `
+                                    <div onclick="selectedStock='${sym}'; renderAppContent('stocks')" class="px-4 py-3.5 flex justify-between items-center cursor-pointer ${selectedStock===sym ? 'bg-white/10' : 'hover:bg-white/5'}">
+                                        <div>
+                                            <div class="font-bold text-base">${sym}</div>
+                                            <div class="text-xs text-gray-400">${info.name}</div>
+                                        </div>
+                                        <div class="flex items-center gap-3">
+                                            <span class="text-base font-light">${info.price}</span>
+                                            <span class="px-2.5 py-1 rounded text-xs font-medium ${info.up ? 'bg-[#4cd964] text-black' : 'bg-[#ff3b30] text-white'}">${info.change.split(' ')[0]}</span>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <div class="md:col-span-7 flex-1 p-5 md:p-8 bg-[#111] border-t md:border-t-0 border-white/15 flex flex-col justify-between">
+                                <div class="flex justify-between items-baseline">
+                                    <div>
+                                        <div class="text-xl md:text-2xl font-semibold">${st.name}</div>
+                                        <div class="text-xs md:text-sm ${st.up ? 'text-[#4cd964]' : 'text-[#ff3b30]'}">${st.change}</div>
+                                    </div>
+                                    <div class="text-xs text-gray-400">Vol: ${st.vol}</div>
+                                </div>
+                                <svg viewBox="0 0 300 100" class="w-full h-36 md:h-56 my-2">
+                                    <polyline fill="none" stroke="${st.up ? '#5ac8fa' : '#ff3b30'}" stroke-width="2.5" points="${st.points}"/>
+                                </svg>
+                                <div class="grid grid-cols-2 gap-4 text-xs md:text-sm text-gray-400 border-t border-white/10 pt-3">
+                                    <div class="flex justify-between"><span>High</span><span class="text-white">${st.high}</span></div>
+                                    <div class="flex justify-between"><span>Low</span><span class="text-white">${st.low}</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'calendar':
+                    titleEl.textContent = 'September 2013';
+                    const days = Array.from({ length: 30 }, (_, i) => i + 1);
+                    bodyEl.innerHTML = `
+                        <div class="w-full bg-white h-full grid md:grid-cols-12">
+                            <div class="md:col-span-8 md:border-r md:border-gray-200 flex flex-col">
+                                <div class="grid grid-cols-7 text-center text-[11px] font-semibold text-gray-400 py-2 border-b border-gray-200">
+                                    <span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span>
+                                </div>
+                                <div class="grid grid-cols-7 text-center py-2 flex-1">
+                                    ${days.map(d => `
+                                        <div class="py-2 md:py-4 flex items-center justify-center border-b border-gray-100">
+                                            <span class="w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center text-sm md:text-base ${d===10 ? 'bg-[#ff3b30] text-white font-semibold' : 'text-gray-800'}">${d}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            <div class="md:col-span-4 p-4 md:p-6 space-y-3 bg-[#efeff4]">
+                                <div class="text-xs font-semibold uppercase text-gray-500">Tuesday, September 10</div>
+                                <div class="bg-white rounded-xl p-3.5 border-l-4 border-[#007aff] shadow-sm">
+                                    <div class="font-semibold text-sm text-gray-900">Apple Special Event — iPhone 5C</div>
+                                    <div class="text-xs text-gray-500 mt-0.5">10:00 AM – 12:00 PM • Infinite Loop, Cupertino</div>
+                                </div>
+                                <div class="bg-white rounded-xl p-3.5 border-l-4 border-[#4cd964] shadow-sm">
+                                    <div class="font-semibold text-sm text-gray-900">iOS 7 Golden Master Release</div>
+                                    <div class="text-xs text-gray-500 mt-0.5">1:00 PM • Apple Developer Portal</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'maps':
+                    titleEl.textContent = 'Maps';
+                    bodyEl.innerHTML = `
+                        <div class="h-full relative bg-[#f2efe9] overflow-hidden flex flex-col">
+                            <div class="p-2.5 bg-white/90 backdrop-blur border-b border-gray-200 z-10">
+                                <div class="max-w-md mx-auto bg-[#e5e5ea] rounded-lg px-3 py-1.5 flex items-center gap-2 text-sm text-gray-600">
+                                    <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                                    <span>1 Infinite Loop, Cupertino, CA</span>
+                                </div>
+                            </div>
+                            <div class="flex-1 relative">
+                                <div class="absolute inset-0 opacity-30" style="background-image: radial-gradient(#a3c293 2px, transparent 2px); background-size: 28px 28px;"></div>
+                                <div class="absolute w-[140%] h-5 bg-[#ffcc00] top-1/3 -left-10 rotate-12 border-y-2 border-orange-400"></div>
+                                <div class="absolute h-[140%] w-6 bg-white left-1/2 -top-10 -rotate-12 border-x border-gray-300"></div>
+                                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+                                    <div class="bg-white px-3 py-1.5 rounded-xl shadow-lg border border-gray-200 text-xs font-semibold text-gray-900 mb-2 whitespace-nowrap">
+                                        Apple Campus • 1 Infinite Loop
+                                    </div>
+                                    <div class="w-7 h-7 rounded-full bg-[#007aff] border-4 border-white shadow-lg flex items-center justify-center text-white text-xs">
+                                        <i class="fa-solid fa-location-arrow"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'weather':
+                    titleEl.textContent = 'Weather';
+                    headerEl.style.background = '#1d62f0';
+                    headerEl.style.color = '#fff';
+                    headerEl.style.borderBottom = 'none';
+                    bodyEl.innerHTML = `
+                        <div class="h-full bg-gradient-to-b from-[#1d62f0] to-[#1ad6fd] text-white flex flex-col items-center justify-center p-6 text-center">
+                            <div class="text-3xl md:text-4xl font-light">Cupertino</div>
+                            <div class="text-sm md:text-base opacity-90 mt-1">Mostly Sunny</div>
+                            <div class="text-8xl md:text-9xl font-thin my-4">72°</div>
+                            <div class="w-full max-w-md md:max-w-3xl bg-white/15 backdrop-blur-md rounded-2xl p-4 md:p-6 mt-4 space-y-3 md:space-y-0 md:grid md:grid-cols-4 md:gap-4 text-sm">
+                                <div class="flex md:flex-col justify-between items-center md:gap-2"><span>Wednesday</span><i class="fa-solid fa-sun text-yellow-300 text-lg hidden md:block"></i><span>74° / 56°</span></div>
+                                <div class="flex md:flex-col justify-between items-center md:gap-2"><span>Thursday</span><i class="fa-solid fa-sun text-yellow-300 text-lg hidden md:block"></i><span>76° / 58°</span></div>
+                                <div class="flex md:flex-col justify-between items-center md:gap-2"><span>Friday</span><i class="fa-solid fa-cloud-sun text-white text-lg hidden md:block"></i><span>71° / 54°</span></div>
+                                <div class="flex md:flex-col justify-between items-center md:gap-2"><span>Saturday</span><i class="fa-solid fa-cloud text-white text-lg hidden md:block"></i><span>69° / 52°</span></div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'settings':
+                    renderSettingsView();
+                    break;
+
+                case 'appstore':
+                    titleEl.textContent = 'App Store';
+                    actionEl.textContent = 'Page 2';
+                    actionEl.onclick = () => {
+                        closeApp();
+                        setTimeout(() => goToHomePage(1), 200);
+                    };
+                    bodyEl.innerHTML = `
+                        <div class="max-w-5xl mx-auto p-4 md:p-6 space-y-5">
+                            <div class="bg-gradient-to-r from-[#007aff] to-[#5ac8fa] rounded-2xl p-5 md:p-7 text-white shadow-sm flex items-center justify-between">
+                                <div>
+                                    <div class="text-[11px] uppercase tracking-widest opacity-85 font-semibold">Featured for iOS 7 & iPad</div>
+                                    <div class="text-2xl md:text-3xl font-light mt-0.5">Apps & Games</div>
+                                    <div class="text-xs md:text-sm opacity-90 mt-1">Installed apps appear on Home Screen Page 2 & save automatically.</div>
+                                </div>
+                                <i class="fa-brands fa-app-store-ios text-5xl md:text-6xl opacity-90"></i>
+                            </div>
+
+                            <div class="bg-white rounded-2xl border border-gray-200 divide-y md:divide-y-0 md:grid md:grid-cols-2 md:gap-px md:bg-gray-200 overflow-hidden">
+                                ${appStoreCatalog.map((app, index) => {
+                                    const isInstalled = installedApps.includes(app.id);
+                                    return `
+                                        <div class="p-4 md:p-5 bg-white flex items-center gap-3.5">
+                                            <div class="text-sm font-semibold text-gray-400 w-4">${index + 1}</div>
+                                            <div class="w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-gradient-to-b ${app.iconBg} text-white flex items-center justify-center text-2xl shadow-sm shrink-0">
+                                                ${app.iconHtml}
+                                            </div>
+                                            <div class="flex-1 min-w-0">
+                                                <div class="font-semibold text-sm md:text-base text-gray-900 truncate">${app.name}</div>
+                                                <div class="text-xs text-gray-500">${app.category} • ★ ${app.rating}</div>
+                                                <div class="text-xs text-gray-400 truncate mt-0.5">${app.desc}</div>
+                                            </div>
+                                            ${isInstalled ? `
+                                                <div class="flex items-center gap-2">
+                                                    <button onclick="openApp('${app.id}')" class="px-4 py-1.5 rounded-md border border-[#007aff] text-[#007aff] text-xs font-semibold uppercase tracking-wide active:bg-[#007aff] active:text-white transition">OPEN</button>
+                                                    <button onclick="uninstallStoreApp('${app.id}')" class="text-xs text-gray-400 hover:text-[#ff3b30] px-1.5" title="Remove App"><i class="fa-solid fa-trash-can"></i></button>
+                                                </div>
+                                            ` : `
+                                                <button id="install-btn-${app.id}" onclick="installStoreApp('${app.id}')" class="px-4 py-1.5 rounded-md border border-[#007aff] text-[#007aff] text-xs font-semibold uppercase tracking-wide active:bg-[#007aff] active:text-white transition">FREE</button>
+                                            `}
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'sketchpad':
+                    titleEl.textContent = 'Sketchpad';
+                    actionEl.textContent = 'Clear';
+                    actionEl.onclick = () => {
+                        const canvas = document.getElementById('sketch-canvas');
+                        if (canvas) {
+                            const ctx = canvas.getContext('2d');
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(0, 0, canvas.width, canvas.height);
+                        }
+                    };
+                    bodyEl.innerHTML = `
+                        <div class="h-full flex flex-col bg-white">
+                            <div class="p-2.5 bg-[#f8f8f8] border-b border-gray-200 flex items-center justify-center gap-3">
+                                ${['#000000', '#007aff', '#4cd964', '#ff9500', '#ff2d55', '#5856d6'].map(c => `
+                                    <button onclick="window.sketchColor='${c}'" style="background:${c}" class="w-7 h-7 rounded-full border-2 border-white shadow ring-1 ring-gray-300 active:scale-90"></button>
+                                `).join('')}
+                            </div>
+                            <div class="flex-1 relative">
+                                <canvas id="sketch-canvas" class="w-full h-full block touch-none cursor-crosshair"></canvas>
+                            </div>
+                        </div>
+                    `;
+                    setTimeout(initSketchpadCanvas, 30);
+                    break;
+
+                case 'game2048':
+                    titleEl.textContent = '2048';
+                    actionEl.textContent = 'New Game';
+                    actionEl.onclick = () => {
+                        board2048 = Array(16).fill(0);
+                        score2048 = 0;
+                        spawn2048Tile();
+                        spawn2048Tile();
+                        saveStateToLocalStorage();
+                        renderAppContent('game2048');
+                    };
+                    const tileColors = {
+                        0: 'bg-[#cdc1b4] text-transparent',
+                        2: 'bg-[#eee4da] text-[#776e65]',
+                        4: 'bg-[#ede0c8] text-[#776e65]',
+                        8: 'bg-[#f2b179] text-white',
+                        16: 'bg-[#f59563] text-white',
+                        32: 'bg-[#f67c5f] text-white',
+                        64: 'bg-[#f65e3b] text-white',
+                        128: 'bg-[#edcf72] text-white',
+                        256: 'bg-[#edcc61] text-white',
+                        512: 'bg-[#edc850] text-white',
+                        1024: 'bg-[#edc53f] text-white',
+                        2048: 'bg-[#edc22e] text-white'
+                    };
+                    bodyEl.innerHTML = `
+                        <div class="h-full bg-[#faf8ef] flex flex-col items-center justify-center p-4">
+                            <div class="w-full max-w-xs md:max-w-sm flex justify-between items-center mb-4">
+                                <div class="text-3xl md:text-4xl font-bold text-[#776e65]">2048</div>
+                                <div class="bg-[#bbada0] text-white px-4 py-1.5 rounded-lg text-center">
+                                    <div class="text-[10px] uppercase tracking-wider opacity-80">Score</div>
+                                    <div class="font-bold text-base">${score2048}</div>
+                                </div>
+                            </div>
+                            <div class="bg-[#bbada0] p-2.5 md:p-3.5 rounded-xl grid grid-cols-4 gap-2.5 md:gap-3.5 w-72 h-72 sm:w-80 sm:h-80 md:w-96 md:h-96 shadow-md">
+                                ${board2048.map(val => `
+                                    <div class="rounded-lg flex items-center justify-center font-bold text-2xl md:text-3xl ${tileColors[val] || 'bg-[#3c3a32] text-white'} transition-all">
+                                        ${val || ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 mt-5 w-44">
+                                <div></div>
+                                <button onclick="move2048('up')" class="h-11 bg-[#bbada0] text-white rounded-lg active:brightness-90"><i class="fa-solid fa-arrow-up"></i></button>
+                                <div></div>
+                                <button onclick="move2048('left')" class="h-11 bg-[#bbada0] text-white rounded-lg active:brightness-90"><i class="fa-solid fa-arrow-left"></i></button>
+                                <button onclick="move2048('down')" class="h-11 bg-[#bbada0] text-white rounded-lg active:brightness-90"><i class="fa-solid fa-arrow-down"></i></button>
+                                <button onclick="move2048('right')" class="h-11 bg-[#bbada0] text-white rounded-lg active:brightness-90"><i class="fa-solid fa-arrow-right"></i></button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'flappy':
+                    titleEl.textContent = 'Flappy 7';
+                    headerEl.style.background = '#4ec0ca';
+                    headerEl.style.color = '#fff';
+                    headerEl.style.borderBottom = 'none';
+                    bodyEl.innerHTML = `
+                        <div class="h-full bg-[#4ec0ca] flex flex-col items-center justify-center relative overflow-hidden">
+                            <canvas id="flappy-canvas" class="w-full h-full block cursor-pointer"></canvas>
+                        </div>
+                    `;
+                    setTimeout(initFlappyGame, 30);
+                    break;
+
+                case 'voicememos':
+                    titleEl.textContent = 'Voice Memos';
+                    bodyEl.innerHTML = `
+                        <div class="h-full w-full grid md:grid-cols-12 bg-white">
+                            <div class="md:col-span-6 p-6 bg-[#f8f8f8] border-b md:border-b-0 md:border-r border-gray-200 flex flex-col items-center justify-center">
+                                <div id="vm-timer" class="text-4xl md:text-6xl font-thin text-gray-800 tabular-nums mb-6">00:00.0</div>
+                                <button id="vm-rec-btn" onclick="toggleVoiceMemoRecord()" class="w-16 h-16 md:w-20 md:h-20 rounded-full border-4 border-gray-300 p-1 flex items-center justify-center active:scale-95 transition">
+                                    <div id="vm-rec-inner" class="w-full h-full rounded-full bg-[#ff3b30] transition-all"></div>
+                                </button>
+                                <div class="text-xs text-gray-400 mt-3">Tap to record & save to localStorage</div>
+                            </div>
+                            <div class="md:col-span-6 flex-1 overflow-y-auto divide-y divide-gray-200">
+                                ${voiceMemosList.map((m, idx) => `
+                                    <div class="p-4 flex justify-between items-center">
+                                        <div>
+                                            <div class="font-semibold text-sm text-gray-900">${m.title}</div>
+                                            <div class="text-xs text-gray-400">${m.date} • ${m.duration}</div>
+                                        </div>
+                                        <button onclick="voiceMemosList.splice(${idx},1); saveStateToLocalStorage(); renderAppContent('voicememos')" class="text-xs text-[#ff3b30]">Delete</button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'tictactoe':
+                    titleEl.textContent = 'Tic-Tac-Toe';
+                    actionEl.textContent = 'Reset';
+                    actionEl.onclick = () => {
+                        tttBoard = Array(9).fill('');
+                        tttStatus = 'Your Turn (X)';
+                        renderAppContent('tictactoe');
+                    };
+                    bodyEl.innerHTML = `
+                        <div class="h-full bg-[#efeff4] flex flex-col items-center justify-center p-6">
+                            <div class="text-xl font-medium text-gray-800 mb-5">${tttStatus}</div>
+                            <div class="grid grid-cols-3 gap-2.5 bg-gray-300 p-2.5 rounded-2xl shadow-sm">
+                                ${tttBoard.map((cell, i) => `
+                                    <button onclick="playTicTacToe(${i})" class="w-24 h-24 bg-white rounded-xl text-4xl font-light flex items-center justify-center ${cell === 'X' ? 'text-[#007aff]' : 'text-[#ff3b30]'} active:bg-gray-50">
+                                        ${cell}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                    break;
+            }
+        }
+
+        /* =========================================================
+           SETTINGS SUB-VIEWS (GENERAL & SOFTWARE UPDATE)
+           ========================================================= */
+        function renderSettingsView() {
+            const titleEl = document.getElementById('app-window-title');
+            const leftEl = document.getElementById('app-nav-left');
+            const bodyEl = document.getElementById('app-window-body');
+            const isTablet = window.innerWidth >= 768;
+
+            const renderDetailPane = () => {
+                if (settingsView === 'update') {
+                    if (isUpdatedTo713) {
+                        return `
+                            <div class="p-6 flex flex-col items-center text-center space-y-4 mt-8">
+                                ${getIOS7LogoSVG(92)}
+                                <div class="text-xl font-semibold text-gray-900">iOS 7.1.3</div>
+                                <div class="text-sm text-gray-500">Your software is up to date.</div>
+                            </div>
+                        `;
+                    }
+                    return `
+                        <div class="p-4 md:p-6 space-y-4 max-w-2xl mx-auto">
+                            <div class="bg-white rounded-2xl border border-gray-200 p-5 space-y-4">
+                                <div class="flex items-center gap-4">
+                                    ${getIOS7LogoSVG(78)}
+                                    <div>
+                                        <div class="text-lg font-semibold text-gray-900">iOS 7.1.3</div>
+                                        <div class="text-xs text-gray-500">Apple Inc. • 148 MB</div>
+                                        <div class="text-xs text-[#007aff] mt-1" id="update-progress-label">Ready to Install</div>
+                                    </div>
+                                </div>
+                                <div class="text-xs text-gray-600 leading-relaxed border-t border-gray-100 pt-3 space-y-1.5">
+                                    <p>This update includes enhancements and new features for your iPhone 5C & iPad:</p>
+                                    <ul class="list-disc pl-4 space-y-1">
+                                        <li>Full persistent <strong>localStorage</strong> state saving across reboots</li>
+                                        <li>Second Home Screen page with swipe navigation & App Store</li>
+                                        <li>Playable apps including Flappy 7, 2048, Sketchpad, and Voice Memos</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                                <button id="install-update-btn" onclick="startSoftwareUpdate()" class="w-full py-3.5 text-center text-[#007aff] font-medium text-base active:bg-gray-100 transition">
+                                    Download and Install
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // Default General detail pane
+                return `
+                    <div class="p-4 md:p-6 space-y-5 max-w-2xl mx-auto">
+                        <div class="bg-white rounded-xl border border-gray-200 divide-y divide-gray-200 overflow-hidden">
+                            <div class="p-3.5 flex justify-between items-center">
+                                <span>About</span>
+                                <span class="text-gray-400 text-sm">${isUpdatedTo713 ? 'iOS 7.1.3' : 'iOS 7.1.2'} ></span>
+                            </div>
+                            <div class="p-3.5 flex justify-between items-center cursor-pointer hover:bg-gray-50" onclick="settingsView='update'; renderSettingsView()">
+                                <span>Software Update</span>
+                                <span class="flex items-center gap-2 text-gray-400 text-sm">
+                                    ${isUpdatedTo713 ? '' : '<span class="w-5 h-5 rounded-full bg-[#ff3b30] text-white text-xs font-bold flex items-center justify-center">1</span>'}
+                                    >
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            };
+
+            // iPad Split-View Settings Layout (>= 768px)
+            if (isTablet) {
+                titleEl.textContent = 'Settings';
+                leftEl.textContent = '';
+                leftEl.onclick = null;
+                bodyEl.innerHTML = `
+                    <div class="h-full w-full grid grid-cols-12">
+                        <div class="col-span-4 border-r border-gray-200 p-4 space-y-5 overflow-y-auto bg-[#efeff4]">
+                            <div class="bg-white rounded-xl border border-gray-200 divide-y divide-gray-200 overflow-hidden">
+                                <div class="p-3.5 flex justify-between items-center">
+                                    <span class="flex items-center gap-3"><i class="fa-solid fa-plane text-orange-500 w-5"></i> Airplane Mode</span>
+                                    <input type="checkbox" class="w-5 h-5 accent-[#4cd964]">
+                                </div>
+                                <div class="p-3.5 flex justify-between items-center">
+                                    <span class="flex items-center gap-3"><i class="fa-solid fa-wifi text-[#007aff] w-5"></i> Wi-Fi</span>
+                                    <span class="text-gray-400 text-sm">Apple Store</span>
+                                </div>
+                                <div class="p-3.5 flex justify-between items-center">
+                                    <span class="flex items-center gap-3"><i class="fa-brands fa-bluetooth-b text-[#007aff] w-5"></i> Bluetooth</span>
+                                    <span class="text-gray-400 text-sm">On</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-xl border border-gray-200 divide-y divide-gray-200 overflow-hidden">
+                                <div class="p-3.5 flex justify-between items-center cursor-pointer ${settingsView==='general' || settingsView==='main' ? 'bg-[#007aff] text-white' : 'hover:bg-gray-50'}" onclick="settingsView='general'; renderSettingsView()">
+                                    <span class="flex items-center gap-3"><i class="fa-solid fa-gear w-5"></i> General</span>
+                                    ${isUpdatedTo713 ? '' : '<span class="w-5 h-5 rounded-full bg-[#ff3b30] text-white text-xs font-bold flex items-center justify-center">1</span>'}
+                                </div>
+                                <div class="p-3.5 flex justify-between items-center cursor-pointer ${settingsView==='update' ? 'bg-[#007aff] text-white' : 'hover:bg-gray-50'}" onclick="settingsView='update'; renderSettingsView()">
+                                    <span class="flex items-center gap-3"><i class="fa-solid fa-arrow-up-from-bracket w-5"></i> Software Update</span>
+                                </div>
+                                <div class="p-3.5 flex justify-between items-center cursor-pointer hover:bg-gray-50" onclick="cycleWallpaper()">
+                                    <span class="flex items-center gap-3"><i class="fa-solid fa-image text-pink-500 w-5"></i> Wallpapers</span>
+                                    <span class="text-[#007aff] text-sm">Change</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                                <div class="p-3.5 flex justify-between items-center cursor-pointer hover:bg-gray-50" onclick="localStorage.removeItem(STORAGE_KEY); location.reload();">
+                                    <span class="flex items-center gap-3 text-[#ff3b30]"><i class="fa-solid fa-rotate-left w-5"></i> Reset Simulator</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-span-8 overflow-y-auto bg-[#efeff4]">
+                            ${renderDetailPane()}
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            if (settingsView === 'main') {
+                titleEl.textContent = 'Settings';
+                leftEl.textContent = '';
+                leftEl.onclick = null;
+                bodyEl.innerHTML = `
+                    <div class="max-w-2xl mx-auto p-4 space-y-5">
+                        <div class="bg-white rounded-xl border border-gray-200 divide-y divide-gray-200 overflow-hidden">
+                            <div class="p-3.5 flex justify-between items-center">
+                                <span class="flex items-center gap-3"><i class="fa-solid fa-plane text-orange-500 w-5"></i> Airplane Mode</span>
+                                <input type="checkbox" class="w-5 h-5 accent-[#4cd964]">
+                            </div>
+                            <div class="p-3.5 flex justify-between items-center">
+                                <span class="flex items-center gap-3"><i class="fa-solid fa-wifi text-[#007aff] w-5"></i> Wi-Fi</span>
+                                <span class="text-gray-400 text-sm">Apple Store ></span>
+                            </div>
+                            <div class="p-3.5 flex justify-between items-center">
+                                <span class="flex items-center gap-3"><i class="fa-brands fa-bluetooth-b text-[#007aff] w-5"></i> Bluetooth</span>
+                                <span class="text-gray-400 text-sm">On ></span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-xl border border-gray-200 divide-y divide-gray-200 overflow-hidden">
+                            <div class="p-3.5 flex justify-between items-center cursor-pointer hover:bg-gray-50" onclick="settingsView='general'; renderSettingsView()">
+                                <span class="flex items-center gap-3"><i class="fa-solid fa-gear text-gray-600 w-5"></i> General</span>
+                                <span class="flex items-center gap-2 text-gray-400 text-sm">
+                                    ${isUpdatedTo713 ? '' : '<span class="w-5 h-5 rounded-full bg-[#ff3b30] text-white text-xs font-bold flex items-center justify-center">1</span>'}
+                                    >
+                                </span>
+                            </div>
+                            <div class="p-3.5 flex justify-between items-center cursor-pointer hover:bg-gray-50" onclick="cycleWallpaper()">
+                                <span class="flex items-center gap-3"><i class="fa-solid fa-image text-pink-500 w-5"></i> Wallpapers & Brightness</span>
+                                <span class="text-[#007aff] text-sm">Change ></span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-xl border border-gray-200 divide-y divide-gray-200 overflow-hidden">
+                            <div class="p-3.5 flex justify-between items-center cursor-pointer hover:bg-gray-50" onclick="localStorage.removeItem(STORAGE_KEY); location.reload();">
+                                <span class="flex items-center gap-3 text-[#ff3b30]"><i class="fa-solid fa-rotate-left w-5"></i> Erase All Content and Settings</span>
+                                <span class="text-gray-400 text-sm">></span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (settingsView === 'general') {
+                titleEl.textContent = 'General';
+                leftEl.textContent = '< Settings';
+                leftEl.onclick = () => {
+                    settingsView = 'main';
+                    renderSettingsView();
+                };
+                bodyEl.innerHTML = renderDetailPane();
+            } else if (settingsView === 'update') {
+                titleEl.textContent = 'Software Update';
+                leftEl.textContent = '< General';
+                leftEl.onclick = () => {
+                    settingsView = 'general';
+                    renderSettingsView();
+                };
+                bodyEl.innerHTML = renderDetailPane();
+            }
+        }
+
+        /* =========================================================
+           APP STORE INSTALL & MINI-APP HELPERS
+           ========================================================= */
+        function installStoreApp(appId) {
+            const btn = document.getElementById(`install-btn-${appId}`);
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'INSTALLING...';
+            }
+            setTimeout(() => {
+                if (!installedApps.includes(appId)) {
+                    installedApps.push(appId);
+                    saveStateToLocalStorage();
+                    renderPage2Apps();
+                }
+                if (activeAppId === 'appstore') {
+                    renderAppContent('appstore');
+                }
+            }, 650);
+        }
+
+        function uninstallStoreApp(appId) {
+            installedApps = installedApps.filter(id => id !== appId);
+            saveStateToLocalStorage();
+            renderPage2Apps();
+            if (activeAppId === 'appstore') {
+                renderAppContent('appstore');
+            }
+        }
+
+        function initSketchpadCanvas() {
+            const canvas = document.getElementById('sketch-canvas');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.lineCap = 'round';
+            ctx.lineWidth = 4;
+            window.sketchColor = window.sketchColor || '#007aff';
+
+            let drawing = false;
+            const getPos = (e) => {
+                const r = canvas.getBoundingClientRect();
+                const touch = e.touches ? e.touches[0] : e;
+                return { x: touch.clientX - r.left, y: touch.clientY - r.top };
+            };
+            const start = (e) => {
+                drawing = true;
+                const p = getPos(e);
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+            };
+            const move = (e) => {
+                if (!drawing) return;
+                e.preventDefault();
+                const p = getPos(e);
+                ctx.strokeStyle = window.sketchColor;
+                ctx.lineTo(p.x, p.y);
+                ctx.stroke();
+            };
+            const end = () => { drawing = false; };
+
+            canvas.addEventListener('mousedown', start);
+            canvas.addEventListener('mousemove', move);
+            window.addEventListener('mouseup', end);
+            canvas.addEventListener('touchstart', start, { passive: false });
+            canvas.addEventListener('touchmove', move, { passive: false });
+            canvas.addEventListener('touchend', end);
+        }
+
+        function spawn2048Tile() {
+            const empty = board2048.map((v, i) => v === 0 ? i : -1).filter(i => i !== -1);
+            if (empty.length > 0) {
+                const idx = empty[Math.floor(Math.random() * empty.length)];
+                board2048[idx] = Math.random() < 0.9 ? 2 : 4;
+            }
+        }
+
+        function move2048(dir) {
+            let moved = false;
+            const slideLine = (line) => {
+                let arr = line.filter(v => v !== 0);
+                for (let i = 0; i < arr.length - 1; i++) {
+                    if (arr[i] === arr[i + 1]) {
+                        arr[i] *= 2;
+                        score2048 += arr[i];
+                        arr.splice(i + 1, 1);
+                    }
+                }
+                while (arr.length < 4) arr.push(0);
+                return arr;
+            };
+
+            for (let i = 0; i < 4; i++) {
+                let line = [];
+                for (let j = 0; j < 4; j++) {
+                    const idx = dir === 'left' ? i * 4 + j
+                              : dir === 'right' ? i * 4 + (3 - j)
+                              : dir === 'up' ? j * 4 + i
+                              : (3 - j) * 4 + i;
+                    line.push(board2048[idx]);
+                }
+                const next = slideLine(line);
+                for (let j = 0; j < 4; j++) {
+                    const idx = dir === 'left' ? i * 4 + j
+                              : dir === 'right' ? i * 4 + (3 - j)
+                              : dir === 'up' ? j * 4 + i
+                              : (3 - j) * 4 + i;
+                    if (board2048[idx] !== next[j]) moved = true;
+                    board2048[idx] = next[j];
+                }
+            }
+            if (moved) {
+                spawn2048Tile();
+                saveStateToLocalStorage();
+                renderAppContent('game2048');
+            }
+        }
+
+        function initFlappyGame() {
+            const canvas = document.getElementById('flappy-canvas');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            const ctx = canvas.getContext('2d');
+            const birdX = Math.min(140, canvas.width * 0.25);
+
+            let birdY = canvas.height / 2;
+            let vel = 0;
+            let pipes = [{ x: canvas.width + 60, gapY: canvas.height * 0.4 }];
+            let score = 0;
+            let alive = true;
+
+            const flap = () => {
+                if (!alive) {
+                    birdY = canvas.height / 2;
+                    vel = 0;
+                    pipes = [{ x: canvas.width + 60, gapY: canvas.height * 0.4 }];
+                    score = 0;
+                    alive = true;
+                } else {
+                    vel = -6.2;
+                }
+            };
+            canvas.onclick = flap;
+
+            const loop = () => {
+                if (activeAppId !== 'flappy') return;
+                ctx.fillStyle = '#4ec0ca';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                if (alive) {
+                    vel += 0.32;
+                    birdY += vel;
+                    pipes.forEach(p => {
+                        p.x -= 2.8;
+                        if (p.x + 52 < birdX && !p.scored) {
+                            p.scored = true;
+                            score++;
+                        }
+                        if (birdX + 14 > p.x && birdX - 14 < p.x + 52) {
+                            if (birdY - 12 < p.gapY - 72 || birdY + 12 > p.gapY + 72) {
+                                alive = false;
+                            }
+                        }
+                    });
+                    if (pipes[pipes.length - 1].x < canvas.width - 220) {
+                        pipes.push({ x: canvas.width + 20, gapY: 110 + Math.random() * (canvas.height - 220) });
+                    }
+                    if (birdY < 12 || birdY > canvas.height - 12) alive = false;
+                }
+
+                // Draw pipes
+                ctx.fillStyle = '#73bf2e';
+                pipes.forEach(p => {
+                    ctx.fillRect(p.x, 0, 52, p.gapY - 72);
+                    ctx.fillRect(p.x, p.gapY + 72, 52, canvas.height);
+                });
+
+                // Draw bird
+                ctx.fillStyle = '#f8e71c';
+                ctx.beginPath();
+                ctx.arc(birdX, birdY, 14, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Score & status
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 36px Helvetica Neue, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(score, canvas.width / 2, 54);
+                if (!alive) {
+                    ctx.font = '600 18px Helvetica Neue, sans-serif';
+                    ctx.fillText('Tap to Restart', canvas.width / 2, canvas.height / 2);
+                }
+
+                requestAnimationFrame(loop);
+            };
+            requestAnimationFrame(loop);
+        }
+
+        let vmRecording = false;
+        let vmTimerInt = null;
+        let vmSec = 0;
+        function toggleVoiceMemoRecord() {
+            const inner = document.getElementById('vm-rec-inner');
+            const timer = document.getElementById('vm-timer');
+            if (!vmRecording) {
+                vmRecording = true;
+                vmSec = 0;
+                if (inner) inner.className = 'w-7 h-7 rounded-md bg-[#ff3b30] transition-all';
+                vmTimerInt = setInterval(() => {
+                    vmSec += 0.1;
+                    if (timer) timer.textContent = `00:${vmSec.toFixed(1).padStart(4, '0')}`;
+                }, 100);
+            } else {
+                vmRecording = false;
+                clearInterval(vmTimerInt);
+                voiceMemosList.unshift({
+                    id: Date.now(),
+                    title: `New Recording ${voiceMemosList.length + 1}`,
+                    duration: `0:${Math.max(1, Math.round(vmSec)).toString().padStart(2, '0')}`,
+                    date: 'Just now'
+                });
+                saveStateToLocalStorage();
+                renderAppContent('voicememos');
+            }
+        }
+
+        function playTicTacToe(idx) {
+            if (tttBoard[idx] || tttStatus.includes('Wins') || tttStatus.includes('Draw')) return;
+            tttBoard[idx] = 'X';
+            const checkWin = (p) => [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some(c => c.every(i => tttBoard[i] === p));
+            if (checkWin('X')) {
+                tttStatus = 'You Win! (X)';
+            } else if (!tttBoard.includes('')) {
+                tttStatus = 'Draw!';
+            } else {
+                const open = tttBoard.map((v, i) => v === '' ? i : -1).filter(i => i !== -1);
+                const ai = open[Math.floor(Math.random() * open.length)];
+                tttBoard[ai] = 'O';
+                tttStatus = checkWin('O') ? 'iOS 7 Wins! (O)' : 'Your Turn (X)';
+            }
+            renderAppContent('tictactoe');
+        }
+
+        /* =========================================================
+           STOPWATCH, CAMERA, CALCULATOR & MESSAGES HELPERS
+           ========================================================= */
+        function toggleStopwatch() {
+            if (stopwatchRunning) {
+                clearInterval(stopwatchInterval);
+                stopwatchRunning = false;
+            } else {
+                const startTime = Date.now() - stopwatchMs;
+                stopwatchRunning = true;
+                stopwatchInterval = setInterval(() => {
+                    stopwatchMs = Date.now() - startTime;
+                    const el = document.getElementById('sw-display');
+                    if (el) {
+                        const mins = Math.floor(stopwatchMs / 60000);
+                        const secs = Math.floor((stopwatchMs % 60000) / 1000);
+                        const centis = Math.floor((stopwatchMs % 1000) / 10);
+                        el.textContent = `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}.${String(centis).padStart(2,'0')}`;
+                    }
+                }, 31);
+            }
+            renderAppContent('clock');
+        }
+
+        function stopwatchLapOrReset() {
+            if (stopwatchRunning) {
+                const mins = Math.floor(stopwatchMs / 60000);
+                const secs = Math.floor((stopwatchMs % 60000) / 1000);
+                const centis = Math.floor((stopwatchMs % 1000) / 10);
+                stopwatchLaps.unshift(`${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}.${String(centis).padStart(2,'0')}`);
+            } else {
+                stopwatchMs = 0;
+                stopwatchLaps = [];
+            }
+            renderAppContent('clock');
+        }
+
+        function takeSimulatedPhoto() {
+            const vf = document.getElementById('camera-viewfinder');
+            if (vf) {
+                vf.style.opacity = '0.15';
+                setTimeout(() => { vf.style.opacity = '1'; }, 120);
+            }
+            const gradients = [
+                'from-[#ff2d55] via-[#ff5e3a] to-[#ffcc00]',
+                'from-[#007aff] via-[#5ac8fa] to-[#4cd964]',
+                'from-[#5856d6] via-[#007aff] to-[#34aadc]'
+            ];
+            capturedPhotos.unshift({
+                id: Date.now(),
+                title: `Photo ${capturedPhotos.length + 1}`,
+                gradient: gradients[capturedPhotos.length % gradients.length]
+            });
+            saveStateToLocalStorage();
+        }
+
+        function calcInput(val) {
+            const screen = document.getElementById('calc-screen');
+            if (!screen) return;
+
+            if (val === 'C') {
+                calcDisplay = '0';
+                calcPrev = null;
+                calcOp = null;
+                calcResetNext = false;
+            } else if (val === '+/-') {
+                calcDisplay = String(parseFloat(calcDisplay) * -1);
+            } else if (val === '%') {
+                calcDisplay = String(parseFloat(calcDisplay) / 100);
+            } else if (['+', '-', '*', '/'].includes(val)) {
+                calcPrev = parseFloat(calcDisplay);
+                calcOp = val;
+                calcResetNext = true;
+            } else if (val === '=') {
+                if (calcOp !== null && calcPrev !== null) {
+                    const current = parseFloat(calcDisplay);
+                    let result = 0;
+                    if (calcOp === '+') result = calcPrev + current;
+                    if (calcOp === '-') result = calcPrev - current;
+                    if (calcOp === '*') result = calcPrev * current;
+                    if (calcOp === '/') result = current === 0 ? 'Error' : calcPrev / current;
+                    calcDisplay = typeof result === 'number' ? String(Number(result.toFixed(8))) : result;
+                    calcPrev = null;
+                    calcOp = null;
+                    calcResetNext = true;
+                }
+            } else {
+                if (calcResetNext || calcDisplay === '0') {
+                    calcDisplay = val === '.' ? '0.' : val;
+                    calcResetNext = false;
+                } else {
+                    if (val === '.' && calcDisplay.includes('.')) return;
+                    calcDisplay += val;
+                }
+            }
+            screen.textContent = calcDisplay;
+            saveStateToLocalStorage();
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('msg-input');
+            if (!input || !input.value.trim()) return;
+            const text = input.value.trim();
+            const activeConv = conversations[selectedConversationIdx] || conversations[0];
+            activeConv.messages.push({ sender: 'me', text });
+            if (selectedConversationIdx === 0) chatMessages = activeConv.messages;
+            saveStateToLocalStorage();
+            renderAppContent('messages');
+
+            setTimeout(() => {
+                const replies = [
+                    'That looks super clean on iOS 7 for iPad!',
+                    'Love the split-view layout and spring animations.',
+                    'Sent from my iPad'
+                ];
+                const reply = replies[Math.floor(Math.random() * replies.length)];
+                activeConv.messages.push({ sender: 'them', text: reply });
+                if (selectedConversationIdx === 0) chatMessages = activeConv.messages;
+                saveStateToLocalStorage();
+                if (activeAppId === 'messages') {
+                    renderAppContent('messages');
+                    const thread = document.getElementById('msg-thread');
+                    if (thread) thread.scrollTop = thread.scrollHeight;
+                }
+            }, 650);
+        }
+
+        /* =========================================================
+           KEYBOARD & SWIPE GESTURES + WINDOW ONLOAD
+           ========================================================= */
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                pressHomeButton();
+            }
+        });
+
+        let touchStartY = 0;
+        let touchStartX = 0;
+        document.addEventListener('touchstart', (e) => {
+            touchStartY = e.touches[0].clientY;
+            touchStartX = e.touches[0].clientX;
+        }, { passive: true });
+
+        document.addEventListener('touchend', (e) => {
+            const touchEndY = e.changedTouches[0].clientY;
+            const touchEndX = e.changedTouches[0].clientX;
+            const diffY = touchStartY - touchEndY;
+            const diffX = touchStartX - touchEndX;
+            if (touchStartY > window.innerHeight - 110 && diffY > 45) {
+                toggleControlCenter();
+            } else if (isUnlocked && !activeAppId && Math.abs(diffX) > 45 && Math.abs(diffX) > Math.abs(diffY)) {
+                if (diffX > 0) goToHomePage(1);
+                else goToHomePage(0);
+            }
+        }, { passive: true });
+
+        // Desktop mouse drag support for switching Home Screen pages
+        let mouseStartX = 0;
+        document.addEventListener('mousedown', (e) => {
+            mouseStartX = e.clientX;
+        });
+        document.addEventListener('mouseup', (e) => {
+            const diffX = mouseStartX - e.clientX;
+            if (isUnlocked && !activeAppId && Math.abs(diffX) > 60) {
+                if (diffX > 0) goToHomePage(1);
+                else goToHomePage(0);
+            }
+        });
+
+        window.onload = function () {
+            loadStateFromLocalStorage();
+            const wp = document.getElementById('ios-wallpaper');
+            if (wp) wp.style.background = wallpapers[wallpaperIndex];
+            renderPage2Apps();
+            goToHomePage(currentHomePage);
+            updateSettingsBadgeUI();
+            updateClocks();
+            setInterval(updateClocks, 1000);
+        };
+    </script>
+</body>
+</html>
